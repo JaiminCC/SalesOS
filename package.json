@@ -14,7 +14,7 @@
     "build": "pnpm db:generate && pnpm -r --if-present build",
     "lint": "eslint .",
     "typecheck": "pnpm db:generate && pnpm --filter \"./packages/*\" build && pnpm -r --if-present typecheck",
-    "test": "pnpm db:generate && pnpm --filter \"./packages/*\" build && pnpm --filter @salesos/shared --filter @salesos/agent-core --filter @salesos/integrations test && pnpm --filter @salesos/database --filter @salesos/api --filter @salesos/worker --workspace-concurrency=1 test && pnpm --filter @salesos/web test",
+    "test": "node --test scripts/check-audit.test.mjs && pnpm db:generate && pnpm --filter \"./packages/*\" build && pnpm --filter @salesos/shared --filter @salesos/agent-core --filter @salesos/integrations test && pnpm --filter @salesos/database --filter @salesos/api --filter @salesos/worker --workspace-concurrency=1 test && pnpm --filter @salesos/web test",
     "infra:up": "docker compose --env-file .env -f infra/docker-compose.yml up -d",
     "infra:down": "docker compose --env-file .env -f infra/docker-compose.yml down",
     "check:source": "node docs/check_source.cjs",
@@ -29,6 +29,7 @@
   },
   "pnpm": {
     "overrides": {
+      "effect": "3.22.1",
       "multer": "2.5.0",
       "postcss": "8.5.32"
     }

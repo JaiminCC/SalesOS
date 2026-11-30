@@ -18,6 +18,8 @@ Audit after the PostCSS override:
 | Low | 0 |
 | Info | 0 |
 
+The 30 November 2026 audit added one high finding, `GHSA-7589-6fvf-x4pw` on `effect@3.21.0`. It is remediated below and is not an exception. The six earlier ids remain.
+
 Unique GitHub advisory ids: 6. The metadata count is higher because one advisory is reported on both `vitest` and `@vitest/mocker`, and minimatch is installed at two versions.
 
 `node scripts/check-audit.mjs` printed `Audit advisories are covered by the exception list (6).` and exited 0.
@@ -34,6 +36,7 @@ These were present in the Sprint 1 audit as nested `postcss@8.4.31` via `apps/we
 | GHSA-6g55-p6wh-862q | high | postcss | `<=8.5.11` | `>=8.5.12` | Next.js CSS build | `sourceMappingURL` file read during CSS processing. | Override `postcss@8.5.32` |
 | GHSA-fxqj-rqcc-2cmp | moderate | postcss | `<=8.5.22` | `>=8.5.23` | Next.js CSS build | Incomplete fix of the source-map read when `from` is unset. | Override `postcss@8.5.32` |
 | GHSA-r28c-9q8g-f849 | high | postcss | `<=8.5.17` | `>=8.5.18` | Next.js CSS build | Path traversal while auto-loading a previous source map. | Override `postcss@8.5.32` |
+| GHSA-7589-6fvf-x4pw | high | effect | `<=3.22.0` | `>=3.22.1` | `@prisma/config@6.19.3` | ReDoS in `Schema.TemplateLiteral` when several `Schema.String` spans are compiled to one regular expression. Prisma config does not use `TemplateLiteral`. | Override `effect@3.22.1` |
 
 Compatibility: 8.5.32 is the version `apps/web` already declared. No other major of PostCSS was present in the lockfile. `pnpm --filter @salesos/web build` completed after the override.
 

@@ -10,6 +10,7 @@
 | Change | Why | Verification |
 |---|---|---|
 | `pnpm.overrides.postcss` = `8.5.32` | Removes GHSA-qx2v-qp2m-jg93, GHSA-6g55-p6wh-862q, GHSA-fxqj-rqcc-2cmp, and GHSA-r28c-9q8g-f849 from the nested Next 15.5.29 copy without moving Next to 16. 15.5.29 is the newest Next 15.5 and still depends on postcss 8.4.31. | `pnpm install`, lockfile no longer contains `postcss@8.4.31`, `pnpm audit` no longer lists those four ids, web production build exited 0. |
+| `pnpm.overrides.effect` = `3.22.1` | Removes GHSA-7589-6fvf-x4pw. `@prisma/config@6.19.3` pins `effect@3.21.0`, and 6.19.3 is the newest Prisma 6 release, so the parent cannot be bumped inside this major. 3.22.1 is the first patched release on the same major. | Lockfile resolves `effect@3.22.1`. Public-registry `pnpm audit` no longer lists GHSA-7589-6fvf-x4pw. |
 | `scripts/check-audit.mjs` requires `owner`, `reason`, and `reviewBy`, and fails when `reviewBy` is before today | An exception that expires cannot keep CI green. | `node scripts/check-audit.mjs` exited 0 on 4 November 2026 and reported 6 ids. |
 
 `multer` stays overridden at 2.5.0. Direct `zod` stays 4.6.7. Neither is an open advisory.
