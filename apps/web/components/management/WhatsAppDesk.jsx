@@ -23,6 +23,10 @@ export default function WhatsAppDesk({ mode, permissions = [], notify, onNavigat
   const [form, setForm] = useState({ displayName: '', wabaId: '', providerPhoneId: '', displayNumber: '', name: '', body: 'Hello {{contact_first_name}}' });
   const canManage = permissions.includes('whatsapp.connections.manage');
 
+  useEffect(() => {
+    const saved = window.sessionStorage.getItem('salesos-whatsapp-section');
+    if (saved && SECTIONS.includes(saved)) setSection(saved);
+  }, []);
   useEffect(() => { void load(); }, [section, page, pageSize, query, mode]);
 
   async function load() {
@@ -31,7 +35,7 @@ export default function WhatsAppDesk({ mode, permissions = [], notify, onNavigat
     try {
       setOverview(await managementRequest('whatsapp/overview', {}));
       if (section === 'conversations' && mode === 'view') {
-        const token = recallNavigation('whatsapp_conversation');
+        const token = recallNavigation('whatsapp_conversation', 'view');
         const resolved = token ? await resolveNavigation(token) : null;
         setDetail(resolved?.resourceId ? await managementRequest('whatsapp/conversations/get', { id: resolved.resourceId }) : null);
       } else if (section !== 'overview') {
@@ -62,8 +66,8 @@ export default function WhatsAppDesk({ mode, permissions = [], notify, onNavigat
 
   async function openRow(row, type) {
     const opened = await openNavigation({ resourceType: type, resourceId: row.id, action: 'view' });
-    rememberNavigation(type, opened.token);
-    if (type === 'whatsapp_conversation') { setSection('conversations'); onNavigate('whatsapp', 'view'); }
+    rememberNavigation(type, 'view', opened.token);
+    if (type === 'whatsapp_conversation') { window.sessionStorage.setItem('salesos-whatsapp-section', 'conversations'); setSection('conversations'); onNavigate('whatsapp', 'view'); }
   }
 
   async function act(path, body, message) {
@@ -127,6 +131,7 @@ export default function WhatsAppDesk({ mode, permissions = [], notify, onNavigat
           <p>Window {detail.conversation.windowState}. Intent {detail.conversation.intent} is a prediction.</p>
           <p>{detail.sending}</p>
           {detail.messages.map((message) => <p key={message.id}>{message.type}: {message.body || 'No text'} · {message.status || 'no provider status'} · {message.origin}</p>)}
+          {(detail.drafts || []).map((draft) => <p key={draft.id}>Draft {draft.status}. {draft.version?.body || 'It was not sent.'}</p>)}
           <button type="button" className="btn" onClick={() => act('whatsapp/drafts/prepare', { id: detail.conversation.id }, 'A reviewable suggestion was stored. It was not sent.')}>Generate suggestion</button>
           <button type="button" className="btn" onClick={() => act('whatsapp/conversations/assign', { id: detail.conversation.id, action: 'TAKE_OVER', reason: 'Owner review' }, 'Human takeover recorded.')}>Take over</button>
           <button type="button" className="btn" onClick={() => act('whatsapp/conversations/assign', { id: detail.conversation.id, action: 'RELEASE', reason: 'Released' }, 'Human takeover released.')}>Release</button>

@@ -130,6 +130,17 @@ export const TENANT_TABLES = [
   'calendar_provider_errors',
   'calendar_verifications',
   'calendar_external_links',
+  'agent_workflow_definitions',
+  'agent_workflow_versions',
+  'agent_workflow_runs',
+  'agent_workflow_steps',
+  'agent_context_artifacts',
+  'agent_handoff_requests',
+  'agent_approval_bindings',
+  'agent_execution_policies',
+  'agent_usage_reservations',
+  'agent_execution_events',
+  'agent_incidents',
 ] as const;
 
 export type TenantTable = (typeof TENANT_TABLES)[number];

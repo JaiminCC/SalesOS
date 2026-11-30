@@ -52,6 +52,7 @@ const READ_PERMISSION: Record<string, string | null> = {
   calendar_connection: 'calendar.connections.read',
   calendar_meeting: 'calendar.meetings.read',
   calendar_meeting_type: 'calendar.meeting_types.read',
+  agent_workflow: 'agents.read',
 };
 
 @Injectable()
@@ -214,6 +215,7 @@ export class NavigationService {
     if (input.resourceType === 'calendar_connection') await this.visibleCrm(actor, 'calendarConnection', input.resourceId!);
     if (input.resourceType === 'calendar_meeting') await this.visibleCrm(actor, 'calendarMeeting', input.resourceId!);
     if (input.resourceType === 'calendar_meeting_type') await this.visibleCrm(actor, 'calendarMeetingType', input.resourceId!);
+    if (input.resourceType === 'agent_workflow') await this.visibleCrm(actor, 'agentWorkflowDefinition', input.resourceId!);
   }
 
   private async visibleMember(actor: SessionContext, userId: string): Promise<void> {
@@ -237,7 +239,7 @@ export class NavigationService {
     if (!row) throw new ApiException(404, 'NOT_FOUND', 'Session was not found');
   }
 
-  private async visibleCrm(actor: SessionContext, model: 'crmAccount' | 'crmContact' | 'crmLead' | 'crmImportBatch' | 'crmDiscoveryJob' | 'crmSuppression' | 'crmDuplicateCandidate' | 'mailboxConnection' | 'mailboxThread' | 'mailboxDraft' | 'campaign' | 'audienceSegment' | 'campaignSequence' | 'campaignTemplate' | 'campaignRun' | 'whatsappConnection' | 'whatsappConversation' | 'whatsappTemplate' | 'whatsappDraft' | 'calendarConnection' | 'calendarMeeting' | 'calendarMeetingType', id: string): Promise<void> {
+  private async visibleCrm(actor: SessionContext, model: 'crmAccount' | 'crmContact' | 'crmLead' | 'crmImportBatch' | 'crmDiscoveryJob' | 'crmSuppression' | 'crmDuplicateCandidate' | 'mailboxConnection' | 'mailboxThread' | 'mailboxDraft' | 'campaign' | 'audienceSegment' | 'campaignSequence' | 'campaignTemplate' | 'campaignRun' | 'whatsappConnection' | 'whatsappConversation' | 'whatsappTemplate' | 'whatsappDraft' | 'calendarConnection' | 'calendarMeeting' | 'calendarMeetingType' | 'agentWorkflowDefinition', id: string): Promise<void> {
     const tenantId = this.tenant(actor);
     const row = await withTenant(this.database.prisma, tenantId, (tx) => (tx[model] as { findUnique: (input: unknown) => Promise<unknown> }).findUnique({ where: { tenantId_id: { tenantId, id } } }));
     if (!row) throw new ApiException(404, 'NOT_FOUND', 'Record was not found');
@@ -293,6 +295,7 @@ function writePermission(resourceType: string, action: string): string | null {
   if (resourceType === 'calendar_connection') return 'calendar.connections.manage';
   if (resourceType === 'calendar_meeting') return 'calendar.meetings.manage';
   if (resourceType === 'calendar_meeting_type') return 'calendar.meeting_types.manage';
+  if (resourceType === 'agent_workflow') return 'agents.workflows.manage';
   return 'settings.manage';
 }
 

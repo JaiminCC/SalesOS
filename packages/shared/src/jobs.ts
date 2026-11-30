@@ -120,3 +120,14 @@ export type CalendarJobData = {
   recordId: string;
   outboxId: string;
 };
+
+export const WORKFLOW_ADVANCE_JOB = 'agents.workflow.advance';
+export const WORKFLOW_ADVANCE_EVENT = 'agents.workflow.advance.v1';
+export const WORKFLOW_JOB_NAMES = [WORKFLOW_ADVANCE_JOB] as const;
+export type WorkflowJobName = (typeof WORKFLOW_JOB_NAMES)[number];
+
+export type WorkflowJobData = {
+  tenantId: string;
+  recordId: string;
+  outboxId: string;
+};

@@ -360,6 +360,28 @@ Signed-in route: `/workspace/meetings`. Component: `CalendarDesk`. Identifiers s
 
 There is no external write route and no public booking link. External confirmations, invitation delivery, attendee acceptance, and provider joins render `NOT AVAILABLE` or `NOT AUTHORIZED`.
 
+## 25. Agent Control Center (`control`)
+
+Signed-in route: `/workspace/control`. Component: `ControlCenterDesk`. The address bar contains the page id only. Run and handoff identifiers stay in POST bodies.
+
+| Control | API |
+|---|---|
+| Overview and zero external sends | `POST /api/v1/management/workflows/overview` |
+| Eight agents | `POST /api/v1/management/workflows/directory` |
+| Templates, publish, and start | `workflows/templates`, `workflows/create`, `workflows/publish`, `workflows/start` |
+| Reject a send tool | `workflows/validate` |
+| Runs and inspector | `workflows/runs`, `workflows/list`, `workflows/inspect` |
+| Pause, resume, cancel, retry | `workflows/pause`, `workflows/resume`, `workflows/cancel`, `workflows/retry` |
+| Separate approval | `workflows/approvals/decide` |
+| Handoffs | `workflows/handoffs`, `workflows/handoffs/resolve` |
+| Policy, analytics, incidents | `workflows/policy`, `workflows/analytics`, `workflows/incidents` |
+| Model plan | `workflows/plans/accept` |
+| Workflow builder | `/workspace/workflow`. `workflows/drafts/create`, `workflows/drafts/get`, `workflows/drafts/save`, `workflows/drafts/fork`, `workflows/clone`, `workflows/versions` |
+| Specialist screens | `/workspace/agent-discovery`, `agent-qualification`, `agent-campaign`, `agent-email`, `agent-whatsapp`, `agent-meeting`, `agent-knowledge`, `agent-compliance`. `workflows/agents/screen` |
+| Revoke approval | `workflows/approvals/revoke` |
+
+There is no external send route. An unsigned visit shows a sign-in notice. The existing AI Agents screen remains the supervisor surface. Workflow edit uses an `agent_workflow` navigation token. The id is not in the URL.
+
 ## 23. Screen exit rule
 
 A screen leaves demo mode when:

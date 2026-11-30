@@ -916,4 +916,8 @@ Sprint 10 adds a multi-tenant WhatsApp Business foundation. The requirement map 
 
 ## Sprint 11 status
 
-Sprint 11 adds internal calendar readiness, working hours, meeting types, slot holds, and internal meetings. The requirement map is `docs/SPRINT_11_IMPLEMENTATION_PLAN.md`. Live Google Calendar is **NOT CONFIGURED**. Live Microsoft Calendar is **NOT CONFIGURED**. Real free/busy is **NOT TESTED**. External event creation and calendar invitations are **NOT AUTHORIZED**. Local bookings are **LOCAL_TESTED**. Sprint 12 has not started.
+Sprint 11 adds internal calendar readiness, working hours, meeting types, slot holds, and internal meetings. The requirement map is `docs/SPRINT_11_IMPLEMENTATION_PLAN.md`. Live Google Calendar is **NOT CONFIGURED**. Live Microsoft Calendar is **NOT CONFIGURED**. Real free/busy is **NOT TESTED**. External event creation and calendar invitations are **NOT AUTHORIZED**. Local bookings are **LOCAL_TESTED**.
+
+## Sprint 12 status
+
+Sprint 12 adds versioned internal workflows, eight specialist agents, durable runs, typed artifacts, budgets, approvals, and handoffs. The requirement map is `docs/SPRINT_12_IMPLEMENTATION_PLAN.md`. Autonomous internal execution is **LOCAL_TESTED**. Live email is **NOT AUTHORIZED**. Live WhatsApp is **NOT AUTHORIZED**. Live calendar writes are **NOT AUTHORIZED**. External provider verification is **PENDING**. Sprint 13 has not started.

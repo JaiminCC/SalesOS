@@ -21,5 +21,9 @@ export { acknowledgeAlert, addPhone, addTemplateVersion, assignConversation, acc
 export type { WhatsAppPause } from './whatsapp-work';
 export { addMeetingNote, addMeetingTask, approveMeeting, blockCalendarDate, calendarAnalytics, calendarAvailability, calendarOverview, calendarPromptFacts, cancelMeeting, confirmMeeting, consumeCalendarOauth, createCalendarConnection, createInternalMeeting, createMeetingType, disconnectCalendar, executeCalendarTool, expireHeldSlot, holdSlot, listCalendarConnections, listMeetingTypes, meetingPage, meetingRecord, persistAgendaProposal, processCalendarJob, proposeMeeting, reassignMeetingOrganizer, recordCalendarTokenExchange, recordMeetingOutcome, requiredAgendaPhrase, rescheduleMeeting, saveCalendarRule, startCalendarOauth, submitMeeting, CalendarError } from './calendar-work';
 export type { CalendarPause } from './calendar-work';
+export { acceptModelWorkflow, advanceWorkflow, cancelWorkflow, createWorkflow, decideWorkflowApproval, inspectWorkflow, listHandoffs, listIncidents, listWorkflowRuns, listWorkflows, pauseWorkflow, publishWorkflow, resolveHandoff, resumeWorkflow, retryWorkflowStep, saveWorkflowPolicy, startWorkflow, workflowAnalytics, workflowDirectory, workflowOverview, WorkflowError } from './workflow-work';
+export { agentScreen, cloneWorkflow, compareWorkflowVersions, createBlankWorkflow, forkWorkflowDraft, getWorkflow, revokeWorkflowApproval, saveWorkflowDraft } from './workflow-editor';
+export { claimWorkflowLease, commitWorkflowLease, recoverExpiredLeases } from './workflow-lease';
+export type { WorkflowPause } from './workflow-work';
 export { withTenant } from './with-tenant';
 export { Prisma, PrismaClient } from '@prisma/client';

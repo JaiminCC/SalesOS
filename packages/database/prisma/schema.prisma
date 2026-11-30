@@ -2518,3 +2518,187 @@ model CalendarExternalLink {
   @@id([tenantId, id])
   @@map("calendar_external_links")
 }
+
+model AgentWorkflowDefinition {
+  tenantId     String   @map("tenant_id") @db.Uuid
+  id           String   @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name         String
+  templateKind String   @map("template_kind")
+  state        String
+  revision     Int      @default(1)
+  maxSteps     Int      @default(16) @map("max_steps")
+  createdBy    String   @map("created_by") @db.Uuid
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@id([tenantId, id])
+  @@map("agent_workflow_definitions")
+}
+
+model AgentWorkflowVersion {
+  tenantId      String    @map("tenant_id") @db.Uuid
+  id            String    @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  definitionId  String    @map("definition_id") @db.Uuid
+  versionNumber Int       @map("version_number")
+  graph         Json
+  origin        String
+  publishedAt   DateTime? @map("published_at") @db.Timestamptz(6)
+  createdBy     String    @map("created_by") @db.Uuid
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@id([tenantId, id])
+  @@unique([tenantId, definitionId, versionNumber])
+  @@map("agent_workflow_versions")
+}
+
+model AgentWorkflowRun {
+  tenantId      String   @map("tenant_id") @db.Uuid
+  id            String   @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  definitionId  String   @map("definition_id") @db.Uuid
+  versionId     String   @map("version_id") @db.Uuid
+  goal          String
+  templateKind  String   @map("template_kind")
+  productId     String?  @map("product_id") @db.Uuid
+  state         String
+  evidenceMode  String   @map("evidence_mode")
+  maxSteps      Int      @map("max_steps")
+  consumedSteps Int      @default(0) @map("consumed_steps")
+  leaseVersion  Int      @default(0) @map("lease_version")
+  createdBy     String   @map("created_by") @db.Uuid
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@id([tenantId, id])
+  @@map("agent_workflow_runs")
+}
+
+model AgentWorkflowStep {
+  tenantId     String   @map("tenant_id") @db.Uuid
+  id           String   @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  runId        String   @map("run_id") @db.Uuid
+  stepKey      String   @map("step_key")
+  agentType    String   @map("agent_type")
+  toolName     String   @map("tool_name")
+  state        String
+  dependsOn    Json     @map("depends_on")
+  approval     String
+  attempt      Int      @default(0)
+  leaseVersion Int      @default(0) @map("lease_version")
+  leaseUntil   DateTime? @map("lease_until") @db.Timestamptz(6)
+  leaseOwner   String?  @map("lease_owner") @db.Uuid
+  errorCode    String?  @map("error_code")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@id([tenantId, id])
+  @@unique([tenantId, runId, stepKey])
+  @@map("agent_workflow_steps")
+}
+
+model AgentContextArtifact {
+  tenantId      String   @map("tenant_id") @db.Uuid
+  id            String   @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  runId         String   @map("run_id") @db.Uuid
+  stepKey       String   @map("step_key")
+  producer      String
+  artifactType  String   @map("artifact_type")
+  schemaVersion Int      @default(1) @map("schema_version")
+  body          Json
+  origin        String
+  provenance    String   @default("UNKNOWN")
+  domainType    String?  @map("domain_type")
+  domainId      String?  @map("domain_id") @db.Uuid
+  validationStatus String @default("VALID") @map("validation_status")
+  accessClass   String   @default("TENANT") @map("access_class")
+  contentHash   String   @map("content_hash")
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@id([tenantId, id])
+  @@unique([tenantId, runId, stepKey])
+  @@map("agent_context_artifacts")
+}
+
+model AgentHandoffRequest {
+  tenantId   String    @map("tenant_id") @db.Uuid
+  id         String    @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  runId      String    @map("run_id") @db.Uuid
+  stepKey    String    @map("step_key")
+  reason     String
+  status     String
+  ownerId    String?   @map("owner_id") @db.Uuid
+  evidence   Json      @default("{}")
+  createdBy  String    @map("created_by") @db.Uuid
+  resolvedBy String?   @map("resolved_by") @db.Uuid
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@id([tenantId, id])
+  @@map("agent_handoff_requests")
+}
+
+model AgentApprovalBinding {
+  tenantId   String   @map("tenant_id") @db.Uuid
+  id         String   @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  runId      String   @map("run_id") @db.Uuid
+  stepId     String   @map("step_id") @db.Uuid
+  digest     String
+  decision   String
+  reviewerId String?  @map("reviewer_id") @db.Uuid
+  expiresAt  DateTime? @map("expires_at") @db.Timestamptz(6)
+  createdBy  String   @map("created_by") @db.Uuid
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@id([tenantId, id])
+  @@unique([tenantId, digest, decision])
+  @@map("agent_approval_bindings")
+}
+
+model AgentExecutionPolicy {
+  tenantId            String   @map("tenant_id") @db.Uuid
+  id                  String   @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  enabledAgents       Json     @map("enabled_agents")
+  maxSteps            Int      @map("max_steps")
+  maxModelCalls       Int      @map("max_model_calls")
+  timeZone            String   @map("time_zone")
+  externalSendEnabled Boolean  @default(false) @map("external_send_enabled")
+  createdBy           String   @map("created_by") @db.Uuid
+  createdAt           DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@id([tenantId, id])
+  @@unique([tenantId])
+  @@map("agent_execution_policies")
+}
+
+model AgentUsageReservation {
+  tenantId  String   @map("tenant_id") @db.Uuid
+  id        String   @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  runId     String   @map("run_id") @db.Uuid
+  stepKey   String   @map("step_key")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@id([tenantId, id])
+  @@unique([tenantId, runId, stepKey])
+  @@map("agent_usage_reservations")
+}
+
+model AgentExecutionEvent {
+  tenantId  String   @map("tenant_id") @db.Uuid
+  id        String   @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  runId     String   @map("run_id") @db.Uuid
+  action    String
+  detail    String
+  actorId   String?  @map("actor_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@id([tenantId, id])
+  @@map("agent_execution_events")
+}
+
+model AgentIncident {
+  tenantId  String   @map("tenant_id") @db.Uuid
+  id        String   @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  runId     String   @map("run_id") @db.Uuid
+  code      String
+  summary   String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@id([tenantId, id])
+  @@map("agent_incidents")
+}

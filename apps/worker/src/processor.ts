@@ -1,7 +1,7 @@
 import { Queue, UnrecoverableError, type Job } from 'bullmq';
-import { CalendarError, Prisma, decodeEncryptionKey, importCrmBatch, processCalendarJob, processCampaignJob, processWhatsAppIngress, qualifyCrmLead, reconcileSend, runCrmDiscovery, sendDraft, syncConnection, withTenant, type PrismaClient } from '@salesos/database';
+import { CalendarError, Prisma, WorkflowError, advanceWorkflow, decodeEncryptionKey, importCrmBatch, processCalendarJob, processCampaignJob, processWhatsAppIngress, qualifyCrmLead, reconcileSend, runCrmDiscovery, sendDraft, syncConnection, withTenant, type PrismaClient } from '@salesos/database';
 import { reconcileGmail, reconcileGraph, sendWithGmail, sendWithGraph } from '@salesos/integrations';
-import { AGENT_RUN_EVENT, AGENT_RUN_JOB, CALENDAR_JOB_NAMES, CAMPAIGN_JOB_NAMES, CRM_DISCOVERY_EVENT, CRM_DISCOVERY_JOB, CRM_IMPORT_EVENT, CRM_IMPORT_JOB, CRM_QUALIFY_EVENT, CRM_QUALIFY_JOB, FOUNDATION_PING_EVENT, FOUNDATION_PING_JOB, KNOWLEDGE_PROCESS_EVENT, KNOWLEDGE_PROCESS_JOB, MAILBOX_INCREMENTAL_JOB, MAILBOX_RECONCILE_JOB, MAILBOX_SEND_EVENT, MAILBOX_SEND_JOB, MAILBOX_SYNC_EVENT, MAILBOX_SYNC_JOB, WHATSAPP_JOB_NAMES, foundationJobId, liveEmailSendEnabled, type AgentRunJobData, type CalendarJobData, type CampaignJobData, type CampaignJobName, type CrmJobData, type FoundationJobData, type KnowledgeJobData, type MailboxJobData, type WhatsAppJobData } from '@salesos/shared';
+import { AGENT_RUN_EVENT, AGENT_RUN_JOB, CALENDAR_JOB_NAMES, CAMPAIGN_JOB_NAMES, CRM_DISCOVERY_EVENT, CRM_DISCOVERY_JOB, CRM_IMPORT_EVENT, CRM_IMPORT_JOB, CRM_QUALIFY_EVENT, CRM_QUALIFY_JOB, FOUNDATION_PING_EVENT, FOUNDATION_PING_JOB, KNOWLEDGE_PROCESS_EVENT, KNOWLEDGE_PROCESS_JOB, MAILBOX_INCREMENTAL_JOB, MAILBOX_RECONCILE_JOB, MAILBOX_SEND_EVENT, MAILBOX_SEND_JOB, MAILBOX_SYNC_EVENT, MAILBOX_SYNC_JOB, WHATSAPP_JOB_NAMES, WORKFLOW_ADVANCE_EVENT, WORKFLOW_JOB_NAMES, foundationJobId, liveEmailSendEnabled, type AgentRunJobData, type CalendarJobData, type CampaignJobData, type CampaignJobName, type CrmJobData, type FoundationJobData, type KnowledgeJobData, type MailboxJobData, type WhatsAppJobData, type WorkflowJobData } from '@salesos/shared';
 
 type PendingOutbox = {
   tenant_id: string;
@@ -15,7 +15,7 @@ export async function listPendingOutbox(prisma: PrismaClient): Promise<PendingOu
   return prisma.$queryRaw<PendingOutbox[]>(Prisma.sql`SELECT * FROM public.list_pending_outbox(25)`);
 }
 
-export async function publishPendingOutbox(prisma: PrismaClient, queue: Queue<FoundationJobData | KnowledgeJobData | AgentRunJobData | CrmJobData | MailboxJobData | CampaignJobData | WhatsAppJobData | CalendarJobData>): Promise<number> {
+export async function publishPendingOutbox(prisma: PrismaClient, queue: Queue<FoundationJobData | KnowledgeJobData | AgentRunJobData | CrmJobData | MailboxJobData | CampaignJobData | WhatsAppJobData | CalendarJobData | WorkflowJobData>): Promise<number> {
   const pending = await listPendingOutbox(prisma);
   let published = 0;
   for (const row of pending) {
@@ -45,6 +45,9 @@ export async function publishPendingOutbox(prisma: PrismaClient, queue: Queue<Fo
         if (!(WHATSAPP_JOB_NAMES as readonly string[]).includes(name)) continue;
         const data: WhatsAppJobData = { tenantId: row.tenant_id, recordId: row.aggregate_id, outboxId: row.id };
         await queue.add(name, data, options);
+      } else if (row.event_type === WORKFLOW_ADVANCE_EVENT) {
+        const data: WorkflowJobData = { tenantId: row.tenant_id, recordId: row.aggregate_id, outboxId: row.id };
+        await queue.add(WORKFLOW_JOB_NAMES[0], data, options);
       } else if (row.event_type.startsWith('calendar.') && row.event_type.endsWith('.v1')) {
         const name = row.event_type.slice(0, -3);
         if (!(CALENDAR_JOB_NAMES as readonly string[]).includes(name)) continue;
@@ -186,6 +189,22 @@ export async function processCalendarWorkerJob(job: Job<CalendarJobData>, prisma
   }
   await withTenant(prisma, tenantId, (tx) => tx.outboxEvent.updateMany({ where: { tenantId, id: outboxId, status: 'PENDING' }, data: { status: 'PROCESSED', processedAt: new Date() } }));
   return { done: true };
+}
+
+export async function processWorkflowWorkerJob(job: Job<WorkflowJobData>, prisma: PrismaClient): Promise<{ done: true; externalWrites: 0 }> {
+  if (!(WORKFLOW_JOB_NAMES as readonly string[]).includes(job.name)) throw new UnrecoverableError('unexpected job name');
+  const { tenantId, recordId, outboxId } = job.data;
+  const event = await withTenant(prisma, tenantId, (tx) => tx.outboxEvent.findUnique({ where: { tenantId_id: { tenantId, id: outboxId } } }));
+  const userId = (event?.payload as { userId?: string } | undefined)?.userId;
+  if (!userId) throw new UnrecoverableError('workflow actor is missing');
+  try {
+    await advanceWorkflow(prisma, { tenantId, userId }, recordId);
+  } catch (error) {
+    if (error instanceof WorkflowError && (error.code === 'TENANT_SUSPENDED' || error.code === 'PERMISSION_REVOKED')) throw new Error(error.code);
+    throw error;
+  }
+  await withTenant(prisma, tenantId, (tx) => tx.outboxEvent.updateMany({ where: { tenantId, id: outboxId, status: 'PENDING' }, data: { status: 'PROCESSED', processedAt: new Date() } }));
+  return { done: true, externalWrites: 0 };
 }
 
 export async function scheduleMailboxReads(prisma: PrismaClient, queue: { add: (name: string, data: MailboxJobData, options: { jobId: string; removeOnComplete: number; removeOnFail: number }) => Promise<unknown> }): Promise<void> {

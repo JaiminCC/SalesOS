@@ -668,8 +668,8 @@ function publicConnection(row: { id: string; provider: string; displayName: stri
   return { id: row.id, provider: row.provider, displayName: row.displayName, readiness: row.readiness, grantedScopes: row.grantedScopes, writeEnabled: false, revocationVersion: row.revocationVersion, token: null };
 }
 
-function publicMeeting(row: { id: string; title: string; state: string; availabilityMode: string; startAt: Date; endAt: Date; timeZone: string; locationType: string; version: number; organizerId: string; leadId: string | null }) {
-  return { id: row.id, title: row.title, state: row.state, availabilityMode: row.availabilityMode, startAt: row.startAt.toISOString(), endAt: row.endAt.toISOString(), timeZone: row.timeZone, locationType: row.locationType, version: row.version, organizerId: row.organizerId, leadId: row.leadId, conferenceUrl: null, externallyConfirmed: false };
+function publicMeeting(row: { id: string; title: string; state: string; availabilityMode: string; sourceKind: string; agenda: string; startAt: Date; endAt: Date; timeZone: string; locationType: string; version: number; organizerId: string; leadId: string | null }) {
+  return { id: row.id, title: row.title, state: row.state, availabilityMode: row.availabilityMode, sourceKind: row.sourceKind, agenda: row.agenda, startAt: row.startAt.toISOString(), endAt: row.endAt.toISOString(), timeZone: row.timeZone, locationType: row.locationType, version: row.version, organizerId: row.organizerId, leadId: row.leadId, conferenceUrl: null, externallyConfirmed: false, providerEventId: null };
 }
 
 function meetingDigest(row: { version: number; organizerId: string; startAt: Date; endAt: Date; agenda: string }) {

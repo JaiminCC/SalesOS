@@ -223,7 +223,7 @@ export default function CampaignsDesk({ mode, organizationId, permissions = [], 
       {mode !== 'list' && mode !== 'add' && record && section === 'campaigns' && (
         <RecordDetailsLayout title={record.name} actions={<button type="button" className="btn" onClick={() => choose('campaigns')}>Back</button>}>
           <p>EXTERNAL DELIVERY — NOT AUTHORIZED. Automated reply detection is unavailable until a mailbox is configured. Silence is not treated as lack of interest.</p>
-          <p>State <StatusBadge>{record.state}</StatusBadge> · Product version pinned · Sending {record.sendingStatus}</p>
+          <p>State <StatusBadge>{record.state}</StatusBadge> · Product version pinned · Sending {record.sendingStatus} · Live delivery {String(record.liveDelivery)} · This preparation is not delivery.</p>
           <p>Sent NOT AVAILABLE · Delivered NOT AVAILABLE · Replies NOT AVAILABLE · Meetings NOT AVAILABLE · Conversions NOT AVAILABLE</p>
           {record.history?.length > 0 && <ul>{record.history.map((item) => <li key={item.id}>{item.action} {item.fromState || '—'} → {item.toState}</li>)}</ul>}
           {monitor && <p>Enrollments {monitor.enrollments?.length || 0}. Send attempts {monitor.sendAttempts}.</p>}

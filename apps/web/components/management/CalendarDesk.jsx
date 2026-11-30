@@ -28,6 +28,10 @@ export default function CalendarDesk({ mode, permissions = [], notify, onNavigat
   const canReview = permissions.includes('calendar.bookings.review');
   const canOperate = permissions.includes('calendar.bookings.manage');
 
+  useEffect(() => {
+    const saved = window.sessionStorage.getItem('salesos-calendar-section');
+    if (saved && SECTIONS.includes(saved)) setSection(saved);
+  }, []);
   useEffect(() => { void load(); }, [section, page, pageSize, query, mode]);
 
   async function load() {
@@ -36,7 +40,7 @@ export default function CalendarDesk({ mode, permissions = [], notify, onNavigat
     try {
       setOverview(await managementRequest('calendar/overview', {}));
       if (section === 'meetings' && mode === 'view') {
-        const token = recallNavigation('calendar_meeting');
+        const token = recallNavigation('calendar_meeting', 'view');
         const resolved = token ? await resolveNavigation(token) : null;
         setDetail(resolved?.resourceId ? await managementRequest('calendar/meetings/get', { id: resolved.resourceId }) : null);
       } else if (section === 'meetings' || section === 'requests') {
@@ -87,7 +91,8 @@ export default function CalendarDesk({ mode, permissions = [], notify, onNavigat
 
   async function openRow(row) {
     const opened = await openNavigation({ resourceType: 'calendar_meeting', resourceId: row.id, action: 'view' });
-    rememberNavigation('calendar_meeting', opened.token);
+    rememberNavigation('calendar_meeting', 'view', opened.token);
+    window.sessionStorage.setItem('salesos-calendar-section', 'meetings');
     setSection('meetings');
     onNavigate('meetings', 'view');
   }
@@ -208,8 +213,8 @@ export default function CalendarDesk({ mode, permissions = [], notify, onNavigat
       {!loading && section === 'meetings' && mode === 'view' && detail && (
         <article>
           <h2>{detail.title}</h2>
-          <p>{detail.state} · {detail.availabilityMode} · {detail.locationType}</p>
-          <p>External state: {detail.external?.state || 'NOT_ATTEMPTED'}. Conference URL: none.</p>
+          <p>{detail.state} · {detail.availabilityMode} · {detail.sourceKind} · {detail.locationType}</p>
+          <p>External state: {detail.external?.state || 'NOT_ATTEMPTED'}. Provider event: none. Conference URL: none.</p>
           <p>{detail.agenda}</p>
           {detail.notes?.length > 0 && <ul>{detail.notes.map((note) => <li key={note.id}>{note.body}</li>)}</ul>}
         </article>
