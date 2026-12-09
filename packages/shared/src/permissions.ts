@@ -117,6 +117,12 @@ export const PERMISSIONS = [
   'analytics.reports.export',
   'analytics.data_quality.read',
   'analytics.operations.read',
+  'enterprise.security.read',
+  'enterprise.security.manage',
+  'enterprise.billing.read',
+  'enterprise.billing.manage',
+  'enterprise.integrations.manage',
+  'enterprise.operations.read',
 ] as const;
 
 export type Permission = (typeof PERMISSIONS)[number];
@@ -231,6 +237,12 @@ export const SYSTEM_ROLE_PERMISSIONS: Record<SystemRole, readonly Permission[]> 
     'analytics.reports.export',
     'analytics.data_quality.read',
     'analytics.operations.read',
+    'enterprise.security.read',
+    'enterprise.security.manage',
+    'enterprise.billing.read',
+    'enterprise.billing.manage',
+    'enterprise.integrations.manage',
+    'enterprise.operations.read',
   ],
   Manager: [
     'leads.read',

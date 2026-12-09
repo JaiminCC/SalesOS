@@ -406,3 +406,15 @@ A screen leaves demo mode when:
 4. The SIMULATED badge is removed for that screen only.
 
 Other screens may remain on the demo repository in the same shell during the transition. Production deployment sets `DATA_SOURCE=api` for every screen that has exited, and does not ship a half-connected Send button.
+
+## Sprint 14 signed-in screens
+
+| Screen | Signed-in source | API |
+| --- | --- | --- |
+| Security Center | `EnterpriseDesk` | `POST /api/v1/management/enterprise/overview`, `sessions`, `events`, `billing`, `usage`, `operations`, `platform/tenants`, `incidents` |
+| SSO | `EnterpriseDesk` | `POST /api/v1/management/enterprise/oidc` and `oidc/save` |
+| Preferences | `EnterpriseDesk` | `POST /api/v1/management/enterprise/preferences` and `preferences/save` |
+| Integrations and Webhooks | `EnterpriseDesk` | `POST /api/v1/management/enterprise/integrations` and `integrations/save` |
+| Sign-in MFA | `EnterpriseAuth` | `POST /api/v1/auth/login`, then `auth/mfa/verify` or `auth/mfa/recover` |
+
+The signed-out Enterprise pages stay on the demonstration component. Browser routes stay on `/workspace/{navigation}` and do not put database ids in the path.

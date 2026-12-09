@@ -1,0 +1,128 @@
+# Isolated Sprint 14.1 validation. Do not point this file at a production host.
+# PostgreSQL and Redis publish no host ports. The ingress profile binds
+# loopback HTTPS with Caddy's internal certificate. Public TLS stays unverified.
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?POSTGRES_USER is required}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      POSTGRES_DB: ${POSTGRES_DB:?POSTGRES_DB is required}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    volumes:
+      - salesos_postgres:/var/lib/postgresql/data
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--requirepass", "${REDIS_PASSWORD:?REDIS_PASSWORD is required}"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD}", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    volumes:
+      - salesos_redis:/data
+  migrate:
+    image: salesos-api:sprint141
+    pull_policy: build
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile.api
+    user: "node"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment: &runtime
+      NODE_ENV: production
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      DATABASE_URL_APP: postgresql://salesos_app:${SALESOS_APP_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      DATABASE_URL_WORKER: postgresql://salesos_worker:${SALESOS_WORKER_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      DATABASE_URL_IDENTITY: postgresql://salesos_identity:${SALESOS_IDENTITY_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      SALESOS_APP_PASSWORD: ${SALESOS_APP_PASSWORD}
+      SALESOS_WORKER_PASSWORD: ${SALESOS_WORKER_PASSWORD}
+      SALESOS_IDENTITY_PASSWORD: ${SALESOS_IDENTITY_PASSWORD}
+      DATA_ENCRYPTION_KEY: ${DATA_ENCRYPTION_KEY}
+      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379
+      WEB_ORIGIN: ${WEB_ORIGIN}
+      INTERNAL_JOB_TOKEN: ${INTERNAL_JOB_TOKEN}
+      MAIL_MODE: disabled
+      SALESOS_LIVE_EMAIL_SEND_ENABLED: "false"
+      SALESOS_LIVE_WHATSAPP_SEND_ENABLED: "false"
+      SALESOS_LIVE_CALENDAR_WRITE_ENABLED: "false"
+      SALESOS_EMBEDDING_PROVIDER: disabled
+      SALESOS_QUEUE_PREFIX: sprint141
+    command: ["sh", "-c", "pnpm --filter @salesos/database role && pnpm --filter @salesos/database migrate && pnpm --filter @salesos/database seed"]
+    restart: "no"
+  api:
+    image: salesos-api:sprint141
+    pull_policy: never
+    user: "node"
+    restart: unless-stopped
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    environment:
+      <<: *runtime
+      API_HOST: 0.0.0.0
+      API_PORT: 3001
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/health/live').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    mem_limit: 768m
+  worker:
+    image: salesos-worker:sprint141
+    pull_policy: build
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile.worker
+    user: "node"
+    restart: unless-stopped
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    environment:
+      <<: *runtime
+    mem_limit: 768m
+  web:
+    image: salesos-web:sprint141
+    pull_policy: build
+    profiles: ["ingress"]
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile.web
+      args:
+        NEXT_PUBLIC_API_BASE_URL: http://api:3001
+    user: "node"
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    mem_limit: 512m
+  proxy:
+    image: caddy:2.8.4-alpine
+    profiles: ["ingress"]
+    restart: unless-stopped
+    depends_on:
+      - web
+      - api
+    ports:
+      - "127.0.0.1:18080:80"
+    volumes:
+      - ./Caddyfile.local:/etc/caddy/Caddyfile:ro
+    mem_limit: 128m
+
+volumes:
+  salesos_postgres:
+  salesos_redis:

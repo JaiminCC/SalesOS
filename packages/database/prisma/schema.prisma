@@ -105,6 +105,7 @@ model MfaFactor {
   secretCiphertext Bytes     @map("secret_ciphertext")
   verifiedAt       DateTime? @map("verified_at") @db.Timestamptz(6)
   disabledAt       DateTime? @map("disabled_at") @db.Timestamptz(6)
+  lastAcceptedStep BigInt?   @map("last_accepted_step")
   createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
   user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -2893,4 +2894,322 @@ model SalesAttributionLink {
 
   @@id([tenantId, id])
   @@map("sales_attribution_links")
+}
+
+model PlanCatalog {
+  id             String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code           String
+  version        Int
+  name           String
+  currency       String @db.Char(3)
+  priceMinor     Int    @map("price_minor")
+  seats          Int
+  crmLeadLimit   Int    @map("crm_lead_limit")
+  workflowLimit  Int    @map("workflow_limit")
+  aiTokenLimit   Int    @map("ai_token_limit")
+  reportLimit    Int    @map("report_limit")
+  scheduleLimit  Int    @map("schedule_limit")
+  storageMb      Int    @map("storage_mb")
+  entitlements   Json
+  supportLevel   String @map("support_level")
+  status         String @default("ACTIVE")
+
+  @@unique([code, version])
+  @@map("plan_catalog")
+}
+
+model TenantSecurityPolicy {
+  tenantId            String   @id @map("tenant_id") @db.Uuid
+  mfaRequired         Boolean  @default(false) @map("mfa_required")
+  ssoOnly             Boolean  @default(false) @map("sso_only")
+  passwordMinLength   Int      @default(12) @map("password_min_length")
+  sessionIdleMinutes  Int      @default(30) @map("session_idle_minutes")
+  lockoutThreshold    Int      @default(8) @map("lockout_threshold")
+  invitationTtlHours  Int      @default(168) @map("invitation_ttl_hours")
+  retentionDays       Int      @default(30) @map("retention_days")
+  timeZone            String   @default("UTC") @map("time_zone")
+  dateFormat          String   @default("YYYY-MM-DD") @map("date_format")
+  timeFormat          String   @default("24h") @map("time_format")
+  businessHours       Json     @default("{}") @map("business_hours")
+  updatedAt           DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@map("tenant_security_policies")
+}
+
+model OidcProvider {
+  tenantId           String   @map("tenant_id") @db.Uuid
+  id                 String   @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  providerKey        String   @map("provider_key")
+  kind               String
+  displayName        String   @map("display_name")
+  issuer             String
+  clientId           String   @map("client_id")
+  secretCiphertext   Bytes    @map("secret_ciphertext")
+  redirectUris       String[] @map("redirect_uris")
+  status             String   @default("DISABLED")
+  discovery          Json     @default("{}")
+  createdBy          String   @map("created_by") @db.Uuid
+  updatedAt          DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@id([tenantId, id])
+  @@unique([tenantId, providerKey])
+  @@map("oidc_providers")
+}
+
+model OidcAccountLink {
+  tenantId    String   @map("tenant_id") @db.Uuid
+  id          String   @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  providerId  String   @map("provider_id") @db.Uuid
+  userId      String   @map("user_id") @db.Uuid
+  subjectHash String   @map("subject_hash")
+  linkedBy    String   @map("linked_by") @db.Uuid
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@id([tenantId, id])
+  @@unique([tenantId, providerId, subjectHash])
+  @@map("oidc_account_links")
+}
+
+model Subscription {
+  tenantId      String    @map("tenant_id") @db.Uuid
+  id            String    @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  planCode      String    @map("plan_code")
+  planVersion   Int       @map("plan_version")
+  status        String
+  trialEndsAt   DateTime? @map("trial_ends_at") @db.Timestamptz(6)
+  periodEnd     DateTime? @map("period_end") @db.Timestamptz(6)
+  cancelAt      DateTime? @map("cancel_at") @db.Timestamptz(6)
+  entitlements  Json
+  currency      String    @db.Char(3)
+  seats         Int
+  crmLeadLimit  Int       @map("crm_lead_limit")
+  workflowLimit Int       @map("workflow_limit")
+  createdBy     String    @map("created_by") @db.Uuid
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@id([tenantId, id])
+  @@map("subscriptions")
+}
+
+model SubscriptionEvent {
+  tenantId       String   @map("tenant_id") @db.Uuid
+  id             String   @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  subscriptionId String   @map("subscription_id") @db.Uuid
+  action         String
+  actorId        String   @map("actor_id") @db.Uuid
+  payload        Json     @default("{}")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@id([tenantId, id])
+  @@map("subscription_events")
+}
+
+model EntitlementOverride {
+  tenantId   String   @map("tenant_id") @db.Uuid
+  id         String   @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  featureKey String   @map("feature_key")
+  allowed    Boolean
+  reason     String
+  actorId    String   @map("actor_id") @db.Uuid
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@id([tenantId, id])
+  @@map("entitlement_overrides")
+}
+
+model UsageMeterEntry {
+  tenantId      String   @map("tenant_id") @db.Uuid
+  id            String   @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  dimension     String
+  sourceEventId String   @map("source_event_id")
+  amount        Int
+  state         String
+  periodStart   DateTime @map("period_start") @db.Date
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@id([tenantId, id])
+  @@unique([tenantId, dimension, sourceEventId])
+  @@map("usage_meter_entries")
+}
+
+model BillingAccount {
+  tenantId                 String   @id @map("tenant_id") @db.Uuid
+  contactName              String   @map("contact_name")
+  contactEmailHmac         String   @map("contact_email_hmac")
+  contactEmailCiphertext   Bytes    @map("contact_email_ciphertext")
+  address                  Json     @default("{}")
+  taxProfile               Json     @default("{}") @map("tax_profile")
+  currency                 String   @db.Char(3)
+  updatedAt                DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@map("billing_accounts")
+}
+
+model Invoice {
+  tenantId   String    @map("tenant_id") @db.Uuid
+  id         String    @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  number     String
+  status     String
+  currency   String    @db.Char(3)
+  totalMinor Int       @map("total_minor")
+  issuedAt   DateTime? @map("issued_at") @db.Timestamptz(6)
+  createdBy  String    @map("created_by") @db.Uuid
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@id([tenantId, id])
+  @@unique([tenantId, number])
+  @@map("invoices")
+}
+
+model InvoiceLine {
+  tenantId    String @map("tenant_id") @db.Uuid
+  id          String @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  invoiceId   String @map("invoice_id") @db.Uuid
+  description String
+  quantity    Int
+  unitMinor   Int    @map("unit_minor")
+  amountMinor Int    @map("amount_minor")
+
+  @@id([tenantId, id])
+  @@map("invoice_lines")
+}
+
+model PaymentEvent {
+  tenantId        String   @map("tenant_id") @db.Uuid
+  id              String   @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  invoiceId       String?  @map("invoice_id") @db.Uuid
+  provider        String
+  providerEventId String   @map("provider_event_id")
+  status          String
+  amountMinor     Int      @map("amount_minor")
+  currency        String   @db.Char(3)
+  evidence        String
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@id([tenantId, id])
+  @@unique([tenantId, provider, providerEventId])
+  @@map("payment_events")
+}
+
+model IntegrationConfiguration {
+  tenantId            String    @map("tenant_id") @db.Uuid
+  id                  String    @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  provider            String
+  status              String
+  verificationStatus  String    @map("verification_status")
+  lastVerifiedAt      DateTime? @map("last_verified_at") @db.Timestamptz(6)
+  lastError           String    @default("") @map("last_error")
+  enabled             Boolean   @default(false)
+  ownerUserId         String    @map("owner_user_id") @db.Uuid
+  credentialHint      String    @default("") @map("credential_hint")
+  callbackUrl         String    @default("") @map("callback_url")
+  scopes              String[]  @default([])
+  webhookStatus       String    @default("NOT_CONFIGURED") @map("webhook_status")
+  updatedAt           DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@id([tenantId, id])
+  @@unique([tenantId, provider])
+  @@map("integration_configurations")
+}
+
+model FeatureFlag {
+  tenantId  String   @map("tenant_id") @db.Uuid
+  id        String   @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  flagKey   String   @map("flag_key")
+  enabled   Boolean
+  updatedBy String   @map("updated_by") @db.Uuid
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@id([tenantId, id])
+  @@unique([tenantId, flagKey])
+  @@map("feature_flags")
+}
+
+model UserPreference {
+  tenantId    String   @map("tenant_id") @db.Uuid
+  userId      String   @map("user_id") @db.Uuid
+  displayName String   @default("") @map("display_name")
+  timeZone    String   @default("UTC") @map("time_zone")
+  dateFormat  String   @default("YYYY-MM-DD") @map("date_format")
+  timeFormat  String   @default("24h") @map("time_format")
+  language    String   @default("en")
+  emailOptIn  Boolean  @default(false) @map("email_opt_in")
+  dashboard   Json     @default("{}")
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@id([tenantId, userId])
+  @@map("user_preferences")
+}
+
+model EnterpriseIncident {
+  tenantId     String    @map("tenant_id") @db.Uuid
+  id           String    @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  severity     String
+  status       String
+  title        String
+  source       String
+  component    String
+  startedAt    DateTime  @map("started_at") @db.Timestamptz(6)
+  resolvedAt   DateTime? @map("resolved_at") @db.Timestamptz(6)
+  assigneeId   String?   @map("assignee_id") @db.Uuid
+  postmortemRef String   @default("") @map("postmortem_ref")
+  createdBy    String    @map("created_by") @db.Uuid
+
+  @@id([tenantId, id])
+  @@map("enterprise_incidents")
+}
+
+model EnterpriseIncidentNote {
+  tenantId   String   @map("tenant_id") @db.Uuid
+  id         String   @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  incidentId String   @map("incident_id") @db.Uuid
+  body       String
+  actorId    String   @map("actor_id") @db.Uuid
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@id([tenantId, id])
+  @@map("enterprise_incident_notes")
+}
+
+model MfaChallenge {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  tokenHash String    @unique @map("token_hash")
+  attempts  Int       @default(0)
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz(6)
+  usedAt    DateTime? @map("used_at") @db.Timestamptz(6)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([userId])
+  @@map("mfa_challenges")
+}
+
+model PlatformOperator {
+  userId    String   @id @map("user_id") @db.Uuid
+  status    String   @default("ACTIVE")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@map("platform_operators")
+}
+
+model BackupRun {
+  id              String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  status          String
+  startedAt       DateTime  @map("started_at") @db.Timestamptz(6)
+  finishedAt      DateTime? @map("finished_at") @db.Timestamptz(6)
+  checksum        String    @default("")
+  byteSize        Int       @default(0) @map("byte_size")
+  destinationKind String    @map("destination_kind")
+  error           String    @default("")
+
+  @@map("backup_runs")
+}
+
+model PlatformFeatureFlag {
+  flagKey   String   @id @map("flag_key")
+  enabled   Boolean  @default(false)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@map("platform_feature_flags")
 }

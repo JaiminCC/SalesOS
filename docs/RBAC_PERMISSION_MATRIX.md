@@ -35,3 +35,5 @@ Server guards:
 - `SessionGuard` loads the cookie and rejects a missing, revoked, idle, or absolutely expired session.
 - `PermissionGuard` requires the declared permission on the active organization.
 - Organization mutations also require `sessions.active_tenant_id` to equal the path id.
+
+Sprint 14 adds `enterprise.security.read`, `enterprise.security.manage`, `enterprise.billing.read`, `enterprise.billing.manage`, `enterprise.integrations.manage`, and `enterprise.operations.read`. Owner receives them through the full catalog. Admin receives them in `SYSTEM_ROLE_PERMISSIONS` and through the Sprint 14 migration for roles that already existed. A platform operator is a row in `platform_operators`, not one of these permission strings.

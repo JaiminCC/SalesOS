@@ -1,0 +1,20 @@
+# Local acceptance only. Caddy's internal certificate for 127.0.0.1
+# failed the TLS handshake, so this file serves HTTP on the loopback
+# ingress. Public DNS, a public certificate, and HSTS are not configured.
+:80 {
+	header {
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "no-referrer"
+		X-Frame-Options "DENY"
+		-Server
+	}
+	handle /api/* {
+		reverse_proxy api:3001
+	}
+	handle /health/* {
+		reverse_proxy api:3001
+	}
+	handle {
+		reverse_proxy web:3000
+	}
+}

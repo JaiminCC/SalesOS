@@ -8,6 +8,12 @@ import { CsrfMiddleware } from './identity/csrf.middleware';
 import { AuthController } from './identity/auth.controller';
 import { IdentityDatabase } from './identity/identity-database.service';
 import { IdentityService } from './identity/identity.service';
+import { MfaController } from './identity/mfa.controller';
+import { MfaService } from './identity/mfa.service';
+import { OidcController } from './identity/oidc.controller';
+import { OidcService } from './identity/oidc.service';
+import { EnterpriseController } from './enterprise/enterprise.controller';
+import { EnterpriseService } from './enterprise/enterprise.service';
 import { OrganizationsController } from './identity/organizations.controller';
 import { JobsController } from './jobs/jobs.controller';
 import { AgentsController } from './agents/agents.controller';
@@ -36,8 +42,8 @@ import { FoundationQueue } from './jobs/queue.provider';
 import { RedisService } from './redis/redis.service';
 
 @Module({
-  controllers: [HealthProbeController, HealthController, JobsController, AuthController, OrganizationsController, ProductsController, ProductDefaultsController, NavigationController, ManagementController, AgentsController, CrmController, MailboxController, MailboxOauthController, CampaignController, WhatsAppController, WhatsAppWebhookController, CalendarController, WorkflowsController, AnalyticsController],
-  providers: [AppConfig, DatabaseService, RedisService, HealthService, FoundationQueue, JobsService, IdentityDatabase, IdentityService, CsrfMiddleware, ProductsService, NavigationService, AgentsService, CrmService, MailboxConnectionService, MailboxSyncService, MailboxMessageService, MailboxSendService, MailboxWebhookService, MailboxHealthService, CampaignService, WhatsAppService, CalendarService, WorkflowsService, AnalyticsService],
+  controllers: [HealthProbeController, HealthController, JobsController, AuthController, MfaController, OidcController, OrganizationsController, ProductsController, ProductDefaultsController, NavigationController, ManagementController, AgentsController, CrmController, MailboxController, MailboxOauthController, CampaignController, WhatsAppController, WhatsAppWebhookController, CalendarController, WorkflowsController, AnalyticsController, EnterpriseController],
+  providers: [AppConfig, DatabaseService, RedisService, HealthService, FoundationQueue, JobsService, IdentityDatabase, IdentityService, MfaService, OidcService, EnterpriseService, CsrfMiddleware, ProductsService, NavigationService, AgentsService, CrmService, MailboxConnectionService, MailboxSyncService, MailboxMessageService, MailboxSendService, MailboxWebhookService, MailboxHealthService, CampaignService, WhatsAppService, CalendarService, WorkflowsService, AnalyticsService],
 })
 export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer): void {

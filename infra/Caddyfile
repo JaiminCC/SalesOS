@@ -1,0 +1,26 @@
+{
+	email {$ACME_EMAIL}
+}
+
+http:// {
+	redir https://{host}{uri} permanent
+}
+
+{$SALESOS_PUBLIC_HOST} {
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "no-referrer"
+		X-Frame-Options "DENY"
+		-Server
+	}
+	handle /api/* {
+		reverse_proxy api:3001
+	}
+	handle /health/* {
+		reverse_proxy api:3001
+	}
+	handle {
+		reverse_proxy web:3000
+	}
+}

@@ -100,7 +100,7 @@ export class IdentityService {
     ip: string;
     userAgent: string | undefined;
     presentedToken: string | undefined;
-  }): Promise<{ token: string; session: SessionContext }> {
+  }): Promise<{ token: string; session: SessionContext } | { mfaRequired: true; challengeToken: string }> {
     const email = normalizeEmail(input.email);
     const hmac = emailHmac(email, this.key);
     const ipHash = emailHmac(input.ip || 'unknown', this.key);
@@ -115,7 +115,23 @@ export class IdentityService {
     }
     if (input.presentedToken) await this.revokeToken(input.presentedToken);
     const memberships = await this.memberships(user.id);
+    this.rejectBlockedMembership(memberships);
     const activeTenant = await this.selectOrganization(user.id, memberships);
+    if (activeTenant) {
+      const policy = await this.database.prisma.$queryRaw<Array<{ sso_only: boolean }>>`
+        SELECT sso_only FROM public.tenant_login_policy(${activeTenant.tenant_id}::uuid)`;
+      if (policy[0]?.sso_only) {
+        await this.security(user.id, activeTenant.tenant_id, 'auth.login', 'sso_required', input.requestId, {});
+        throw new ApiException(403, 'SSO_REQUIRED', 'This organization requires single sign-on');
+      }
+    }
+    const factor = await this.database.prisma.mfaFactor.findFirst({
+      where: { userId: user.id, verifiedAt: { not: null }, disabledAt: null },
+    });
+    if (factor) {
+      const challengeToken = await this.issueMfaChallenge(user.id, activeTenant?.tenant_id ?? null, input.requestId);
+      return { mfaRequired: true, challengeToken };
+    }
     const token = newToken();
     const now = new Date();
     const absolute = new Date(now.getTime() + (input.remember ? REMEMBER_MS : ABSOLUTE_MS));
@@ -126,6 +142,7 @@ export class IdentityService {
         expiresAt: new Date(now.getTime() + IDLE_MS),
         absoluteExpiresAt: absolute,
         remember: input.remember,
+        mfaSatisfied: true,
         activeTenantId: activeTenant?.tenant_id ?? null,
         userAgent: input.userAgent?.slice(0, 200),
         ipHash,
@@ -136,6 +153,47 @@ export class IdentityService {
     });
     if (activeTenant) await this.audit(activeTenant.tenant_id, user.id, 'auth.login', 'session', session.id, input.requestId);
     return { token, session: await this.contextFor(session.id) };
+  }
+
+  async mfaChallengeForVerifiedFactor(userId: string, requestId: string): Promise<string | null> {
+    const factor = await this.database.prisma.mfaFactor.findFirst({
+      where: { userId, verifiedAt: { not: null }, disabledAt: null },
+    });
+    if (!factor) return null;
+    return this.issueMfaChallenge(userId, null, requestId);
+  }
+
+  async openSession(userId: string, input: { requestId: string; ip: string; userAgent?: string; remember?: boolean }): Promise<{ token: string; session: SessionContext }> {
+    const memberships = await this.memberships(userId);
+    this.rejectBlockedMembership(memberships);
+    const activeTenant = await this.selectOrganization(userId, memberships);
+    const token = newToken();
+    const now = new Date();
+    const remember = input.remember === true;
+    const session = await this.database.prisma.session.create({
+      data: {
+        userId,
+        tokenHash: hashToken(token),
+        expiresAt: new Date(now.getTime() + IDLE_MS),
+        absoluteExpiresAt: new Date(now.getTime() + (remember ? REMEMBER_MS : ABSOLUTE_MS)),
+        remember,
+        mfaSatisfied: true,
+        activeTenantId: activeTenant?.tenant_id ?? null,
+        userAgent: input.userAgent?.slice(0, 200),
+        ipHash: emailHmac(input.ip || 'unknown', this.key),
+      },
+    });
+    await this.security(userId, activeTenant?.tenant_id ?? null, 'auth.mfa_verified', 'accepted', input.requestId, {});
+    return { token, session: await this.contextFor(session.id) };
+  }
+
+  private async issueMfaChallenge(userId: string, tenantId: string | null, requestId: string): Promise<string> {
+    const challengeToken = newToken();
+    await this.database.prisma.mfaChallenge.create({
+      data: { userId, tokenHash: hashToken(challengeToken), expiresAt: new Date(Date.now() + 5 * 60 * 1000) },
+    });
+    await this.security(userId, tenantId, 'auth.mfa_challenge', 'accepted', requestId, {});
+    return challengeToken;
   }
 
   async logout(token: string | undefined, requestId: string): Promise<void> {
@@ -436,6 +494,29 @@ export class IdentityService {
     await this.audit(tenantId, actor.userId, 'membership.remove', 'membership', userId, requestId);
   }
 
+  async setMembershipStatus(actor: SessionContext, userId: string, status: 'ACTIVE' | 'SUSPENDED', requestId: string): Promise<void> {
+    const tenantId = this.activeTenant(actor);
+    if (!actor.permissions.includes('users.manage')) throw new ApiException(403, 'FORBIDDEN', 'Membership changes are not allowed');
+    if (userId === actor.userId) throw new ApiException(409, 'CONFLICT', 'Change another member');
+    await withTenant(this.database.prisma, tenantId, async (tx) => {
+      const membership = await tx.membership.findUnique({ where: { tenantId_userId: { tenantId, userId } } });
+      if (!membership || membership.status === 'REMOVED') throw new ApiException(404, 'NOT_FOUND', 'Member was not found');
+      await tx.membership.update({ where: { tenantId_userId: { tenantId, userId } }, data: { status } });
+    });
+    if (status === 'SUSPENDED') {
+      const sessions = await this.database.prisma.session.findMany({
+        where: { userId, activeTenantId: tenantId, revokedAt: null },
+        select: { id: true },
+      });
+      await this.database.prisma.session.updateMany({
+        where: { userId, activeTenantId: tenantId, revokedAt: null },
+        data: { revokedAt: new Date() },
+      });
+      for (const item of sessions) await this.revokeNavigation(item.id);
+    }
+    await this.audit(tenantId, actor.userId, status === 'SUSPENDED' ? 'membership.suspend' : 'membership.restore', 'membership', userId, requestId);
+  }
+
   permissionCatalog(actor: SessionContext) {
     if (!actor.tenantId) throw new ApiException(409, 'CONFLICT', 'Choose an organization first');
     return [...PERMISSIONS];
@@ -608,6 +689,13 @@ export class IdentityService {
 
   bulkRevokeSessions(actor: SessionContext, ids: string[], requestId: string) {
     return runBatch(ids, (id) => this.revokeSession(actor.userId, id, requestId, actor.tenantId));
+  }
+
+  private rejectBlockedMembership(memberships: MembershipRow[]): void {
+    const eligible = memberships.filter((row) => row.membership_status === 'ACTIVE' && row.tenant_status === 'ACTIVE');
+    if (memberships.length > 0 && eligible.length === 0) {
+      throw new ApiException(403, 'MEMBERSHIP_BLOCKED', 'This membership cannot sign in');
+    }
   }
 
   private async selectOrganization(userId: string, memberships: MembershipRow[]): Promise<MembershipRow | undefined> {

@@ -31,6 +31,11 @@ export class RedisService implements OnModuleDestroy {
     this.client.on('error', () => undefined);
   }
 
+  consumeSecurity(bucket: string, limit = 20, seconds = 900): Promise<'ALLOW' | 'LIMITED' | 'UNAVAILABLE'> {
+    const digest = createHash('sha256').update(bucket).digest('hex');
+    return consumeFixedWindow(this.client, `security:${digest}`, limit, seconds);
+  }
+
   consumeWhatsAppWebhook(source: string): Promise<'ALLOW' | 'LIMITED' | 'UNAVAILABLE'> {
     const digest = createHash('sha256').update(source).digest('hex');
     return consumeFixedWindow(this.client, `wa:webhook:${digest}`, 60, 60);

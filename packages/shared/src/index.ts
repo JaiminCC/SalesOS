@@ -32,6 +32,7 @@ export type { MetaEnv, WhatsAppEvent, WhatsAppIntent, WhatsAppPause, WhatsAppRea
 export { acceptMeetingProposal, calendarProviderReadiness, classifyMeetingIntent, formatInZone, intervalsOverlap, liveCalendarWriteEnabled, mapProviderBusy, suggestSlots, zonedLocalToUtc } from './calendar';
 export { AGENT_DIRECTORY, WORKFLOW_AGENTS, WORKFLOW_BLOCKED_TOOLS, WORKFLOW_TEMPLATES, blankWorkflowGraph, classifyStoredEvidence, compileModelPlan, decideWorkflowPolicy, evidenceAllowsMeeting, templateGraph, validateWorkflowGraph } from './workflows';
 export { ANALYTICS_BREAKDOWN_LIMIT, ANALYTICS_DEFINITION_VERSION, ANALYTICS_GRAINS, ANALYTICS_SMALL_COHORT, METRIC_CATALOG, METRIC_STATUSES, REPORT_PAGE_SIZES, SCHEDULE_CADENCES, analyticsCsv, breakdownGroupStatus, bucketStart, forecastMinor, metricDefinition, nextScheduleInstant, rangeBounds, reportPage, validateReportDefinition, zonedLocal, zonedMidnight } from './analytics';
+export { FEATURE_KEYS, PLAN_CODES, allowedRedirectUri, externalActionAuthorized, validateOidcDiscovery } from './enterprise';
 export type { AnalyticsGrain, MetricDefinition, MetricStatus, ReportDefinition } from './analytics';
 export type { EvidenceClass, SideEffect, WorkflowAgent, WorkflowNode, WorkflowPolicyDecision, WorkflowTemplate } from './workflows';
 export type { AvailabilityMode, BusyState, BusyWindow, CalendarEnv, CalendarReadiness, SlotState, WorkingWindow } from './calendar';

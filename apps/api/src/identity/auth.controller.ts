@@ -5,6 +5,8 @@ import { AppConfig } from '../config/app-config';
 import { LoginDto, RegisterDto, ResetPasswordDto, TokenDto, EmailDto } from './auth.dto';
 import { SessionGuard, type AuthenticatedRequest } from './auth.guard';
 import { IdentityService } from './identity.service';
+import { RedisService } from '../redis/redis.service';
+import { ApiException } from '../common/api.exception';
 import { clearSessionCookie, readSessionCookie, writeSessionCookie } from './session-cookie';
 import { UseGuards } from '@nestjs/common';
 
@@ -13,6 +15,7 @@ export class AuthController {
   constructor(
     @Inject(IdentityService) private readonly identity: IdentityService,
     @Inject(AppConfig) private readonly config: AppConfig,
+    @Inject(RedisService) private readonly redis: RedisService,
   ) {}
 
   @Post('register')
@@ -25,6 +28,7 @@ export class AuthController {
   @Post('login')
   @HttpCode(200)
   async login(@Body() body: LoginDto, @Req() request: AuthenticatedRequest, @Res({ passthrough: true }) response: Response) {
+    await this.limit(`login:${body.email}`, 30);
     const result = await this.identity.login({
       email: body.email,
       password: body.password,
@@ -34,6 +38,7 @@ export class AuthController {
       userAgent: request.header('user-agent'),
       presentedToken: readSessionCookie(request.headers.cookie),
     });
+    if ('mfaRequired' in result) return apiSuccess({ mfaRequired: true, challengeToken: result.challengeToken }, request.requestId);
     response.setHeader('Set-Cookie', writeSessionCookie(result.token, body.remember ?? false, this.secure));
     return apiSuccess(publicSession(result.session), request.requestId);
   }
@@ -48,6 +53,7 @@ export class AuthController {
   @Post('forgot-password')
   @HttpCode(202)
   async forgot(@Body() body: EmailDto, @Req() request: AuthenticatedRequest) {
+    await this.limit(`reset:${body.email}`, 8);
     await this.identity.forgotPassword(body.email, request.requestId);
     return apiSuccess({ accepted: true }, request.requestId);
   }
@@ -92,6 +98,12 @@ export class AuthController {
 
   private get secure(): boolean {
     return this.config.env.NODE_ENV === 'production';
+  }
+
+  private async limit(bucket: string, max: number): Promise<void> {
+    const decision = await this.redis.consumeSecurity(bucket, max);
+    if (decision === 'UNAVAILABLE') throw new ApiException(503, 'RATE_LIMIT_UNAVAILABLE', 'Try again when the limiter is available');
+    if (decision === 'LIMITED') throw new ApiException(429, 'RATE_LIMITED', 'Too many attempts');
   }
 }
 

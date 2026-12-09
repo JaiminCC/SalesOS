@@ -43,8 +43,47 @@ export function registerAccount(input: { email: string; password: string; displa
   return authRequest<{ accepted: boolean }>('/api/v1/auth/register', { method: 'POST', body: JSON.stringify(input) });
 }
 
+export type LoginResult = AuthSession | { mfaRequired: true; challengeToken: string };
+
 export function loginAccount(input: { email: string; password: string; remember: boolean }) {
-  return authRequest<AuthSession>('/api/v1/auth/login', { method: 'POST', body: JSON.stringify(input) });
+  return authRequest<LoginResult>('/api/v1/auth/login', { method: 'POST', body: JSON.stringify(input) });
+}
+
+export function verifyMfa(challengeToken: string, code: string) {
+  return authRequest<AuthSession>('/api/v1/auth/mfa/verify', { method: 'POST', body: JSON.stringify({ challengeToken, code }) });
+}
+
+export function recoverMfa(challengeToken: string, recoveryCode: string) {
+  return authRequest<AuthSession>('/api/v1/auth/mfa/recover', { method: 'POST', body: JSON.stringify({ challengeToken, recoveryCode }) });
+}
+
+export function enrollMfa() {
+  return authRequest<{ setupKey: string; otpauthUri: string }>('/api/v1/auth/mfa/enroll', { method: 'POST' });
+}
+
+export function confirmMfa(code: string) {
+  return authRequest<{ recoveryCodes: string[] }>('/api/v1/auth/mfa/confirm', { method: 'POST', body: JSON.stringify({ code }) });
+}
+
+export function startOidc(organizationSlug: string, providerKey: string) {
+  return authRequest<{ state: string; nonce: string; issuer: string; clientId: string; redirectUri: string }>(
+    '/api/v1/auth/oidc/start',
+    { method: 'POST', body: JSON.stringify({ organizationSlug, providerKey }) },
+  );
+}
+
+export function completeOidc(state: string, idToken: string, nonce: string) {
+  return authRequest<{ status: string; providerId?: string }>(
+    '/api/v1/auth/oidc/callback',
+    { method: 'POST', body: JSON.stringify({ state, idToken, nonce }) },
+  );
+}
+
+export function linkOidc(providerId: string, subject: string) {
+  return authRequest<{ linked: boolean }>('/api/v1/auth/oidc/link', {
+    method: 'POST',
+    body: JSON.stringify({ providerId, subject }),
+  });
 }
 
 export function logoutAccount() {

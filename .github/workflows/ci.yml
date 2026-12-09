@@ -64,6 +64,7 @@ jobs:
         env:
           MAIL_MODE: capture
       - run: pnpm check:source
+      - run: node scripts/validate-deployment.mjs
       - run: pnpm --filter @salesos/web build
       - run: node scripts/check-audit.mjs
       - run: pnpm --filter @salesos/web exec playwright install --with-deps chromium

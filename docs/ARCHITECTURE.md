@@ -428,3 +428,11 @@ The worker and API pass a provider function only when `liveEmailSendEnabled` is 
 Signed-in Analytics uses `AnalyticsDesk` at `/workspace/analytics`. The signed-out page remains the existing demonstration. Signed-in counts come from `readAnalytics` over the caller's tenant. The catalog in `packages/shared/src/analytics.ts` is the only metric definition. A route returns the metric family its permission allows. Overview stays a fixed executive set.
 
 Snapshots replace one row per tenant, bucket start, and definition version. They are not incremented. A killed persist transaction does not leave a snapshot. Report definitions are validated objects. The server builds CSV from metric rows and escapes formula characters. Opportunities are created only by `analytics.revenue.manage`. Amounts stay in integer minor units and are never added across currencies. Recognized revenue has no source table and stays `UNAVAILABLE`. Attribution is `ATTRIBUTION_UNKNOWN` until a person stores a manual link. No analytics path sends email, WhatsApp, or a calendar write.
+
+## 28. Enterprise readiness (Sprint 14)
+
+Signed-in Preferences, Security Center, SSO, Integrations, and Webhooks use `EnterpriseDesk` and `/api/v1/management/enterprise/*`. The signed-out pages remain the existing demonstration. MFA uses TOTP. The secret is encrypted and a used time step is not accepted again. Recovery codes are stored as hashes. OIDC login is limited to an enabled `LOCAL_TEST` provider. Entra, Google, and generic providers can be stored as `CONFIGURED_UNVERIFIED`. SAML is not implemented. Account links are explicit. Email equality does not create a link.
+
+Plans live in `plan_catalog`. A tenant subscription copies that version's entitlements. A paid plan assignment requires an active `platform_operators` row. `FREE_TRIAL` is the lazy default. Sandbox payment events are `LOCAL_SANDBOX_FIXTURE` and cannot become `PAID_VERIFIED`. `externalActionAuthorized` stays false unless a flag, provider verification, operational approval, and live mode are all true. The platform flag `external_send_enabled` is false and is not sufficient to send.
+
+Platform tenant listing uses `list_platform_tenants`, which returns no rows unless the caller is an active platform operator. Organization membership does not grant that access. Details are in `docs/SPRINT_14_COMPLETION.md`.

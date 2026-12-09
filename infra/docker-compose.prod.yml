@@ -16,14 +16,72 @@ services:
   redis:
     image: redis:7-alpine
     restart: unless-stopped
-    command: ["redis-server", "--appendonly", "yes"]
+    command: ["redis-server", "--appendonly", "yes", "--requirepass", "${REDIS_PASSWORD:?REDIS_PASSWORD is required}"]
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD}", "ping"]
       interval: 10s
       timeout: 5s
       retries: 10
     volumes:
       - salesos_redis:/data
+  api:
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile.api
+    image: salesos-api:${SALESOS_IMAGE_TAG:-local}
+    restart: unless-stopped
+    user: "node"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      API_HOST: 0.0.0.0
+      API_PORT: 3001
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/health/live').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 8
+    mem_limit: 768m
+  worker:
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile.worker
+    image: salesos-worker:${SALESOS_IMAGE_TAG:-local}
+    restart: unless-stopped
+    user: "node"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    mem_limit: 768m
+  web:
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile.web
+    image: salesos-web:${SALESOS_IMAGE_TAG:-local}
+    restart: unless-stopped
+    user: "node"
+    depends_on:
+      api:
+        condition: service_healthy
+    mem_limit: 512m
+  proxy:
+    image: caddy:2.8.4-alpine
+    restart: unless-stopped
+    depends_on:
+      - web
+      - api
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+    mem_limit: 128m
 
 volumes:
   salesos_postgres:

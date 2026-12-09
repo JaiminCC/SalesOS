@@ -157,6 +157,22 @@ export const TENANT_TABLES = [
   'sales_opportunity_stage_events',
   'sales_opportunity_amount_history',
   'sales_attribution_links',
+  'tenant_security_policies',
+  'oidc_providers',
+  'oidc_account_links',
+  'subscriptions',
+  'subscription_events',
+  'entitlement_overrides',
+  'usage_meter_entries',
+  'billing_accounts',
+  'invoices',
+  'invoice_lines',
+  'payment_events',
+  'integration_configurations',
+  'feature_flags',
+  'user_preferences',
+  'enterprise_incidents',
+  'enterprise_incident_notes',
 ] as const;
 
 export type TenantTable = (typeof TENANT_TABLES)[number];
