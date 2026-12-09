@@ -4,7 +4,6 @@ generator client {
 
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
 }
 
 model Tenant {
@@ -2701,4 +2700,197 @@ model AgentIncident {
 
   @@id([tenantId, id])
   @@map("agent_incidents")
+}
+
+model AnalyticsMetricDefinition {
+  metricKey    String @id @map("metric_key")
+  version      Int
+  displayName  String @map("display_name")
+  unit         String
+  permission   String
+  sourceTable  String @map("source_table")
+
+  @@map("analytics_metric_definitions")
+}
+
+model AnalyticsAggregationRun {
+  tenantId           String    @map("tenant_id") @db.Uuid
+  id                 String    @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  mode               String
+  status             String
+  leaseUntil         DateTime? @map("lease_until") @db.Timestamptz(6)
+  leaseVersion       Int       @default(0) @map("lease_version")
+  bucketStart        DateTime  @map("bucket_start") @db.Timestamptz(6)
+  timeZone           String    @map("time_zone")
+  definitionVersion  Int       @map("definition_version")
+  includedCount      Int       @default(0) @map("included_count")
+  createdBy          String    @map("created_by") @db.Uuid
+  createdAt          DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@id([tenantId, id])
+  @@map("analytics_aggregation_runs")
+}
+
+model AnalyticsDailySnapshot {
+  tenantId          String   @map("tenant_id") @db.Uuid
+  id                String   @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  bucketStart       DateTime @map("bucket_start") @db.Timestamptz(6)
+  timeZone          String   @map("time_zone")
+  definitionVersion Int      @map("definition_version")
+  payload           Json
+  calculatedAt      DateTime @default(now()) @map("calculated_at") @db.Timestamptz(6)
+
+  @@id([tenantId, id])
+  @@unique([tenantId, bucketStart, definitionVersion])
+  @@map("analytics_daily_snapshots")
+}
+
+model AnalyticsSavedReport {
+  tenantId  String   @map("tenant_id") @db.Uuid
+  id        String   @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name      String
+  state     String   @default("ACTIVE")
+  revision  Int      @default(1)
+  createdBy String   @map("created_by") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@id([tenantId, id])
+  @@map("analytics_saved_reports")
+}
+
+model AnalyticsReportVersion {
+  tenantId      String   @map("tenant_id") @db.Uuid
+  id            String   @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  reportId      String   @map("report_id") @db.Uuid
+  versionNumber Int      @map("version_number")
+  definition    Json
+  createdBy     String   @map("created_by") @db.Uuid
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@id([tenantId, id])
+  @@unique([tenantId, reportId, versionNumber])
+  @@map("analytics_report_versions")
+}
+
+model AnalyticsReportRun {
+  tenantId      String    @map("tenant_id") @db.Uuid
+  id            String    @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  reportId      String    @map("report_id") @db.Uuid
+  versionNumber Int       @map("version_number")
+  status        String
+  result        Json      @default("{}")
+  scheduleId    String?   @map("schedule_id") @db.Uuid
+  dueAt         DateTime? @map("due_at") @db.Timestamptz(6)
+  errorCode     String?   @map("error_code")
+  manualKey     String?   @map("manual_key")
+  createdBy     String    @map("created_by") @db.Uuid
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@id([tenantId, id])
+  @@map("analytics_report_runs")
+}
+
+model AnalyticsReportSchedule {
+  tenantId        String    @map("tenant_id") @db.Uuid
+  id              String    @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  reportId        String    @map("report_id") @db.Uuid
+  cadence         String
+  nextRunAt       DateTime  @map("next_run_at") @db.Timestamptz(6)
+  active          Boolean   @default(true)
+  status          String    @default("ACTIVE")
+  timeZone        String    @default("UTC") @map("time_zone")
+  versionNumber   Int       @default(1) @map("version_number")
+  localHour       Int       @default(8) @map("local_hour")
+  weekday         Int?
+  monthDay        Int?      @map("month_day")
+  lastDueAt       DateTime? @map("last_due_at") @db.Timestamptz(6)
+  lastSuccessAt   DateTime? @map("last_success_at") @db.Timestamptz(6)
+  failureCount    Int       @default(0) @map("failure_count")
+  lastError       String?   @map("last_error")
+  exportRequested Boolean   @default(false) @map("export_requested")
+  leaseUntil      DateTime? @map("lease_until") @db.Timestamptz(6)
+  leaseVersion    Int       @default(0) @map("lease_version")
+  createdBy       String    @map("created_by") @db.Uuid
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@id([tenantId, id])
+  @@map("analytics_report_schedules")
+}
+
+model AnalyticsExportJob {
+  tenantId       String   @map("tenant_id") @db.Uuid
+  id             String   @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  reportId       String?  @map("report_id") @db.Uuid
+  idempotencyKey String   @map("idempotency_key")
+  status         String
+  createdBy      String   @map("created_by") @db.Uuid
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@id([tenantId, id])
+  @@unique([tenantId, idempotencyKey])
+  @@map("analytics_export_jobs")
+}
+
+model AnalyticsExportArtifact {
+  tenantId  String   @map("tenant_id") @db.Uuid
+  id        String   @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  jobId     String   @map("job_id") @db.Uuid
+  fileName  String   @map("file_name")
+  body      String
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(6)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@id([tenantId, id])
+  @@unique([tenantId, jobId])
+  @@map("analytics_export_artifacts")
+}
+
+model AnalyticsSourceFreshness {
+  tenantId   String   @map("tenant_id") @db.Uuid
+  id         String   @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  sourceName String   @map("source_name")
+  observedAt DateTime @map("observed_at") @db.Timestamptz(6)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@id([tenantId, id])
+  @@unique([tenantId, sourceName])
+  @@map("analytics_source_freshness")
+}
+
+model SalesOpportunity {
+  tenantId       String    @map("tenant_id") @db.Uuid
+  id             String    @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  accountId      String?   @map("account_id") @db.Uuid
+  leadId         String?   @map("lead_id") @db.Uuid
+  ownerUserId    String?   @map("owner_user_id") @db.Uuid
+  name           String
+  stage          String
+  currency       String    @db.Char(3)
+  amountMinor    Int       @map("amount_minor")
+  probabilityBps Int       @default(0) @map("probability_bps")
+  expectedClose  DateTime? @map("expected_close") @db.Date
+  closedOn       DateTime? @map("closed_on") @db.Date
+  evidenceNote   String    @default("") @map("evidence_note")
+  createdBy      String    @map("created_by") @db.Uuid
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@id([tenantId, id])
+  @@map("sales_opportunities")
+}
+
+model SalesAttributionLink {
+  tenantId      String   @map("tenant_id") @db.Uuid
+  id            String   @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  opportunityId String   @map("opportunity_id") @db.Uuid
+  subjectType   String   @map("subject_type")
+  subjectId     String   @map("subject_id") @db.Uuid
+  basis         String
+  confirmedBy   String   @map("confirmed_by") @db.Uuid
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@id([tenantId, id])
+  @@map("sales_attribution_links")
 }

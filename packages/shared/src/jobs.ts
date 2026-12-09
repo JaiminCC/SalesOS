@@ -131,3 +131,22 @@ export type WorkflowJobData = {
   recordId: string;
   outboxId: string;
 };
+
+export const ANALYTICS_AGGREGATE_JOB = 'analytics.aggregate.incremental';
+export const ANALYTICS_DAILY_JOB = 'analytics.aggregate.daily';
+export const ANALYTICS_RECALCULATE_JOB = 'analytics.aggregate.recalculate';
+export const ANALYTICS_REPORT_JOB = 'analytics.report.generate';
+export const ANALYTICS_EXPORT_JOB = 'analytics.export.prepare';
+export const ANALYTICS_QUALITY_JOB = 'analytics.data_quality.evaluate';
+export const ANALYTICS_FRESHNESS_JOB = 'analytics.source_freshness.check';
+export const ANALYTICS_RETENTION_JOB = 'analytics.retention.cleanup';
+export const ANALYTICS_AGGREGATE_EVENT = 'analytics.aggregate.incremental.v1';
+export const ANALYTICS_REPORT_EVENT = 'analytics.report.generate.v1';
+export const ANALYTICS_JOB_NAMES = [ANALYTICS_AGGREGATE_JOB, ANALYTICS_DAILY_JOB, ANALYTICS_RECALCULATE_JOB, ANALYTICS_REPORT_JOB, ANALYTICS_EXPORT_JOB, ANALYTICS_QUALITY_JOB, ANALYTICS_FRESHNESS_JOB, ANALYTICS_RETENTION_JOB] as const;
+export type AnalyticsJobName = (typeof ANALYTICS_JOB_NAMES)[number];
+
+export type AnalyticsJobData = {
+  tenantId: string;
+  recordId: string;
+  outboxId: string;
+};

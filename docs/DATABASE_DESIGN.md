@@ -268,10 +268,14 @@ The current `components/data.js` companies move into `packages/database/fixtures
 ## 12. Prisma operating notes
 
 - Models use `@@id([tenantId, id])` for tenant tables.
-- A repository helper `withTenant(tenantId, fn)` is the only supported way to query tenant data.
+- A repository helper `withTenant(tenantId, fn)` is the only supported way to query tenant data. It runs `set_config('app.tenant_id', tenantId, true)` inside `prisma.$transaction`, so the setting ends when the transaction commits or rolls back.
+- Runtime clients use Prisma 7.10.1, `@prisma/client` 7.10.1, and `@prisma/adapter-pg` 7.10.1. Each `createPrismaClient(databaseUrl)` call owns a `pg` pool (`max` 10, idle timeout 30 seconds, connection timeout 10 seconds, `allowExitOnIdle`) and passes that pool to `PrismaPg` with `disposeExternalPool: true`. There is no statement timeout, so analytics and migrations are not cut off by the adapter.
+- The schema datasource no longer embeds `url = env("DATABASE_URL")`. CLI migrate and introspection read `DATABASE_URL` from `packages/database/prisma.config.ts`. Application code never uses that URL for tenant queries.
+- The generator remains `prisma-client-js`, which Prisma 7.10.1 still generates into `@prisma/client`. Call sites keep importing `Prisma` and `PrismaClient` from `@salesos/database`.
 - CI migration test boots Postgres, applies Prisma migrations and the RLS SQL, then asserts every tenant table has `relrowsecurity` and `relforcerowsecurity`.
 - A second test connects as `salesos_app`, omits `app.tenant_id`, and expects zero lead rows.
 - A third test sets tenant A and requests an id from tenant B and expects zero rows.
+- The adapter connection itself is checked: `current_user` is `salesos_app`, `salesos_worker`, or `salesos_identity` for that pool, and `rolbypassrls` is false. After the transaction, `current_setting('app.tenant_id', true)` is empty.
 
 No migration in this repository is approved until those three tests exist. The reference `schema.sql` may be used as the starting DDL review, then folded into versioned migrations. It is not executed by hand against production.
 
@@ -342,3 +346,9 @@ Migration `20261130180000_agent_workflows` is forward-only. It adds `agent_workf
 A published version is immutable. A run stores `version_id` and does not follow a later version. Step attempts and the lease live on `agent_workflow_steps`. Budget consumption lives on `agent_workflow_runs.consumed_steps`. `agent_execution_policies.external_send_enabled` must stay false. Artifacts are unique per tenant, run, and step. Approval bindings are unique per tenant, digest, and decision. Existing `audit_events`, `agent_runs`, `llm_usage`, and `outbox_events` are reused. The migration also inserts the Sprint 12 agent permissions for existing Owner, Admin, and Reviewer roles.
 
 `20261130193000_agent_workflow_builder` adds `agent_workflow_definitions.revision` and `max_steps`, `agent_workflow_steps.lease_until` and `lease_owner`, artifact `provenance`, `domain_type`, `domain_id`, `validation_status`, and `access_class`, and `agent_approval_bindings.expires_at`. `20261130200000_agent_approval_revocation` adds `REVOKED` to the approval decision check. Both are forward-only.
+
+## 21. Analytics tables (Sprint 13)
+
+Migration `20261130220000_analytics` is forward-only. `analytics_metric_definitions` is platform-wide and has no `tenant_id`. The tenant tables are `analytics_aggregation_runs`, `analytics_aggregation_checkpoints`, `analytics_daily_snapshots`, `analytics_saved_reports`, `analytics_report_versions`, `analytics_report_runs`, `analytics_report_schedules`, `analytics_export_jobs`, `analytics_export_artifacts`, `analytics_data_quality_results`, `analytics_source_freshness`, `analytics_operational_incidents`, `sales_opportunities`, `sales_opportunity_stage_events`, `sales_opportunity_amount_history`, and `sales_attribution_links`. Each tenant table has forced row-level security, `tenant_isolation`, and grants to `salesos_app` and `salesos_worker` only. Those names are in `TENANT_TABLES`.
+
+Snapshots are unique on tenant, bucket start, and definition version. Export jobs are unique on tenant and idempotency key. Opportunity amounts are integers in minor units with a three-letter currency. The migration backfills the analytics permissions onto existing Owner and Admin roles. It does not change an earlier migration.

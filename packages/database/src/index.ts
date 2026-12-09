@@ -24,6 +24,8 @@ export type { CalendarPause } from './calendar-work';
 export { acceptModelWorkflow, advanceWorkflow, cancelWorkflow, createWorkflow, decideWorkflowApproval, inspectWorkflow, listHandoffs, listIncidents, listWorkflowRuns, listWorkflows, pauseWorkflow, publishWorkflow, resolveHandoff, resumeWorkflow, retryWorkflowStep, saveWorkflowPolicy, startWorkflow, workflowAnalytics, workflowDirectory, workflowOverview, WorkflowError } from './workflow-work';
 export { agentScreen, cloneWorkflow, compareWorkflowVersions, createBlankWorkflow, forkWorkflowDraft, getWorkflow, revokeWorkflowApproval, saveWorkflowDraft } from './workflow-editor';
 export { claimWorkflowLease, commitWorkflowLease, recoverExpiredLeases } from './workflow-lease';
+export { AnalyticsError, aggregateAnalytics, analyticsBundle, archiveAnalyticsReport, cloneAnalyticsReport, confirmAttribution, createOpportunity, exportAnalyticsReport, listAnalyticsReportVersions, listAnalyticsReports, recoverExpiredAnalytics, reviseAnalyticsReport, runAnalyticsReport, saveAnalyticsReport } from './analytics-work';
+export { enqueueDueAnalyticsSchedules, executeAnalyticsSchedule, listAnalyticsSchedules, recoverExpiredScheduleLeases, saveAnalyticsSchedule, updateAnalyticsSchedule } from './analytics-schedule';
 export type { WorkflowPause } from './workflow-work';
 export { withTenant } from './with-tenant';
 export { Prisma, PrismaClient } from '@prisma/client';

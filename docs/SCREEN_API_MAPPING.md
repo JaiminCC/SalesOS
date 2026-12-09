@@ -198,11 +198,25 @@ Phase 4 for the action queue, Phase 6 for mail drafts. Tests: stale version 409;
 
 ## 12. Analytics (`analytics`)
 
-| Control | API |
-|---|---|
-| Period | `GET /tenants/{tenantId}/analytics/summary?from=&to=` |
-| Agent outcomes | `GET /tenants/{tenantId}/analytics/agents` from `agent_runs` and `llm_usage` |
-| Campaign mix | Counts from campaigns and leads |
+Signed-in `/workspace/analytics` uses `AnalyticsDesk`. The signed-out page stays the demonstration. Routes are `POST /api/v1/management/analytics/*` with the session cookie and `x-salesos-csrf: 1`. Database ids stay out of the URL.
+
+| Screen | API | Permission |
+|---|---|---|
+| Overview and executive | `analytics/overview` | `analytics.overview.read` |
+| Funnel | `analytics/funnel` | `analytics.funnel.read` |
+| Lead intelligence | `analytics/leads` | `analytics.leads.read` |
+| Campaigns | `analytics/campaigns` | `analytics.campaigns.read` |
+| Email and WhatsApp | `analytics/email`, `analytics/whatsapp` | `analytics.communications.read` |
+| Meetings | `analytics/meetings` | `analytics.meetings.read` |
+| Agents | `analytics/agents` | `analytics.agents.read` |
+| Model costs | `analytics/model-usage` | `analytics.usage.read` |
+| Revenue, forecast, attribution | `analytics/revenue`, `analytics/forecast`, `analytics/attribution` | `analytics.revenue.read` |
+| Saved reports and history | `analytics/reports`, `analytics/reports/run` | `analytics.reports.read` |
+| Report builder | `analytics/reports/save` | `analytics.reports.manage` |
+| Exports | `analytics/exports` | `analytics.reports.export` |
+| Data quality | `analytics/data-quality` | `analytics.data_quality.read` |
+| Operations | `analytics/operations` | `analytics.operations.read` |
+| Opportunity form | `analytics/opportunities` | `analytics.revenue.manage` |
 
 ## 7A. WhatsApp (`whatsapp`)
 

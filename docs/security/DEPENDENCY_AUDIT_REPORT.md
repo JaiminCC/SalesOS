@@ -64,3 +64,11 @@ Tinypool and Vitest are not imported by `apps/api` or `apps/worker` production c
 `minimatch` runs when ESLint expands glob patterns from this repository's config. It is not on the API request path. The advisory is a denial-of-service against the linter when a glob is amplified.
 
 None of these six packages are bundled into the Next.js client by the application source. They remain installed in the workspace, so they stay on the exception register until a compatible upgrade removes them from `pnpm audit`.
+
+## 9 December 2026 public-registry audit
+
+Command: `npm_config_registry=https://registry.npmjs.org pnpm audit --json`. Metadata: 1 high, 0 critical. The only id is GHSA-ggr8-5vv4-36mx. Vitest 4.1.12, typescript-eslint 8.75.0, and the `cross-spawn@7.1.2` override removed the other ids, including three cross-spawn advisories that appeared when the lockfile was refreshed. `node scripts/check-audit.mjs` exits 1 because the remaining exception expired on 2026-12-04. It was not extended.
+
+## 9 December 2026 Prisma 7 remediation
+
+`prisma`, `@prisma/client`, and `@prisma/adapter-pg` are pinned at 7.10.1. `@prisma/config@7.10.1` depends on `deepmerge-ts@8.0.2`. The lockfile contains `deepmerge-ts@8.0.2` and no `deepmerge-ts@7`. The public-registry audit metadata is 0 critical, 0 high, 0 moderate, 0 low, across 648 dependencies. GHSA-ggr8-5vv4-36mx is absent. `docs/security/dependency-exceptions.json` has an empty `advisories` array. `npm_config_registry=https://registry.npmjs.org node scripts/check-audit.mjs` printed `Audit advisories are covered by the exception list (0).` and exited 0. The CodeArtifact mirror was not used for this result.

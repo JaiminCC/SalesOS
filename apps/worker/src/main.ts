@@ -1,13 +1,13 @@
 import { Queue, Worker, type Job } from 'bullmq';
 import IORedis from 'ioredis';
 import { createPrismaClient } from '@salesos/database';
-import { AGENT_RUN_JOB, CALENDAR_JOB_NAMES, CAMPAIGN_JOB_NAMES, CRM_DISCOVERY_JOB, CRM_IMPORT_JOB, CRM_QUALIFY_JOB, FOUNDATION_PING_JOB, KNOWLEDGE_PROCESS_JOB, MAILBOX_INCREMENTAL_JOB, MAILBOX_RECONCILE_JOB, MAILBOX_SEND_JOB, MAILBOX_SYNC_JOB, WHATSAPP_JOB_NAMES, WORKFLOW_JOB_NAMES, foundationQueueName, type AgentRunJobData, type CalendarJobData, type CampaignJobData, type CrmJobData, type FoundationJobData, type KnowledgeJobData, type MailboxJobData, type WhatsAppJobData, type WorkflowJobData } from '@salesos/shared';
+import { AGENT_RUN_JOB, ANALYTICS_JOB_NAMES, CALENDAR_JOB_NAMES, CAMPAIGN_JOB_NAMES, CRM_DISCOVERY_JOB, CRM_IMPORT_JOB, CRM_QUALIFY_JOB, FOUNDATION_PING_JOB, KNOWLEDGE_PROCESS_JOB, MAILBOX_INCREMENTAL_JOB, MAILBOX_RECONCILE_JOB, MAILBOX_SEND_JOB, MAILBOX_SYNC_JOB, WHATSAPP_JOB_NAMES, WORKFLOW_JOB_NAMES, foundationQueueName, type AgentRunJobData, type AnalyticsJobData, type CalendarJobData, type CampaignJobData, type CrmJobData, type FoundationJobData, type KnowledgeJobData, type MailboxJobData, type WhatsAppJobData, type WorkflowJobData } from '@salesos/shared';
 import { parseWorkerEnv } from './env';
 import { readWorkerHealth } from './health';
 import { processAgentRunJob } from './agent-job';
 import { processKnowledgeJob, purgeDueKnowledge } from './knowledge';
 import { externalPorts } from './ports';
-import { markFinalFailure, processCalendarWorkerJob, processCampaignWorkerJob, processCrmJob, processFoundationPing, processMailboxJob, processWhatsAppWorkerJob, processWorkflowWorkerJob, publishPendingOutbox, scheduleCampaignWaits, scheduleMailboxReads } from './processor';
+import { markFinalFailure, processAnalyticsWorkerJob, processCalendarWorkerJob, processCampaignWorkerJob, processCrmJob, processFoundationPing, processMailboxJob, processWhatsAppWorkerJob, processWorkflowWorkerJob, publishPendingOutbox, scheduleCampaignWaits, scheduleDueAnalytics, scheduleMailboxReads } from './processor';
 
 async function main(): Promise<void> {
   const env = parseWorkerEnv(process.env);
@@ -22,8 +22,8 @@ async function main(): Promise<void> {
   queueConnection.on('error', () => undefined);
   workerConnection.on('error', () => undefined);
   const queueName = foundationQueueName(env.SALESOS_QUEUE_PREFIX);
-  const queue = new Queue<FoundationJobData | KnowledgeJobData | AgentRunJobData | CrmJobData | MailboxJobData | CampaignJobData | WhatsAppJobData | CalendarJobData | WorkflowJobData>(queueName, { connection: queueConnection });
-  const worker = new Worker<FoundationJobData | KnowledgeJobData | AgentRunJobData | CrmJobData | MailboxJobData | CampaignJobData | WhatsAppJobData | CalendarJobData | WorkflowJobData>(
+  const queue = new Queue<FoundationJobData | KnowledgeJobData | AgentRunJobData | CrmJobData | MailboxJobData | CampaignJobData | WhatsAppJobData | CalendarJobData | WorkflowJobData | AnalyticsJobData>(queueName, { connection: queueConnection });
+  const worker = new Worker<FoundationJobData | KnowledgeJobData | AgentRunJobData | CrmJobData | MailboxJobData | CampaignJobData | WhatsAppJobData | CalendarJobData | WorkflowJobData | AnalyticsJobData>(
     queueName,
     async (job) => {
       if (job.name === KNOWLEDGE_PROCESS_JOB) return processKnowledgeJob(job as Job<KnowledgeJobData>, prisma);
@@ -34,6 +34,7 @@ async function main(): Promise<void> {
       if ((WHATSAPP_JOB_NAMES as readonly string[]).includes(job.name)) return processWhatsAppWorkerJob(job as Job<WhatsAppJobData>, prisma, env.DATA_ENCRYPTION_KEY);
       if ((CALENDAR_JOB_NAMES as readonly string[]).includes(job.name)) return processCalendarWorkerJob(job as Job<CalendarJobData>, prisma);
       if ((WORKFLOW_JOB_NAMES as readonly string[]).includes(job.name)) return processWorkflowWorkerJob(job as Job<WorkflowJobData>, prisma);
+      if ((ANALYTICS_JOB_NAMES as readonly string[]).includes(job.name)) return processAnalyticsWorkerJob(job as Job<AnalyticsJobData>, prisma);
       return processFoundationPing(job as Job<FoundationJobData>, prisma);
     },
     { connection: workerConnection, concurrency: 4 },
@@ -69,6 +70,7 @@ async function main(): Promise<void> {
   const relayTimer = setInterval(() => void relay(), 2000);
   const healthTimer = setInterval(() => void report(), 15000);
   const mailboxTimer = setInterval(() => void scheduleMailboxReads(prisma, queue), 60_000);
+  const analyticsTimer = setInterval(() => void scheduleDueAnalytics(prisma), 60_000);
   const campaignTimer = setInterval(() => void scheduleCampaignWaits(prisma).catch(() => undefined), 60_000);
   await report();
   await relay();
@@ -89,6 +91,7 @@ async function main(): Promise<void> {
     clearInterval(relayTimer);
     clearInterval(healthTimer);
     clearInterval(mailboxTimer);
+    clearInterval(analyticsTimer);
     clearInterval(campaignTimer);
     await worker.close();
     await queue.close();

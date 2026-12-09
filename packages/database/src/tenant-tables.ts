@@ -141,6 +141,22 @@ export const TENANT_TABLES = [
   'agent_usage_reservations',
   'agent_execution_events',
   'agent_incidents',
+  'analytics_aggregation_runs',
+  'analytics_aggregation_checkpoints',
+  'analytics_daily_snapshots',
+  'analytics_saved_reports',
+  'analytics_report_versions',
+  'analytics_report_runs',
+  'analytics_report_schedules',
+  'analytics_export_jobs',
+  'analytics_export_artifacts',
+  'analytics_data_quality_results',
+  'analytics_source_freshness',
+  'analytics_operational_incidents',
+  'sales_opportunities',
+  'sales_opportunity_stage_events',
+  'sales_opportunity_amount_history',
+  'sales_attribution_links',
 ] as const;
 
 export type TenantTable = (typeof TENANT_TABLES)[number];

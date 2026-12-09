@@ -920,4 +920,10 @@ Sprint 11 adds internal calendar readiness, working hours, meeting types, slot h
 
 ## Sprint 12 status
 
-Sprint 12 adds versioned internal workflows, eight specialist agents, durable runs, typed artifacts, budgets, approvals, and handoffs. The requirement map is `docs/SPRINT_12_IMPLEMENTATION_PLAN.md`. Autonomous internal execution is **LOCAL_TESTED**. Live email is **NOT AUTHORIZED**. Live WhatsApp is **NOT AUTHORIZED**. Live calendar writes are **NOT AUTHORIZED**. External provider verification is **PENDING**. Sprint 13 has not started.
+Sprint 12 adds versioned internal workflows, eight specialist agents, durable runs, typed artifacts, budgets, approvals, and handoffs. The requirement map is `docs/SPRINT_12_IMPLEMENTATION_PLAN.md`. Autonomous internal execution is **LOCAL_TESTED**. Live email is **NOT AUTHORIZED**. Live WhatsApp is **NOT AUTHORIZED**. Live calendar writes are **NOT AUTHORIZED**. External provider verification is **PENDING**.
+
+## Sprint 13 status
+
+Sprint 13 adds tenant-scoped analytics, a versioned metric catalog, daily snapshots, saved reports, CSV exports, and a user-entered opportunity foundation. The requirement map is `docs/SPRINT_13_IMPLEMENTATION_PLAN.md`. Dashboard numbers come from stored rows. Simulations, drafts, fixtures, and internal meetings stay in their own statuses. Recognized revenue is **UNAVAILABLE**. Live email, live WhatsApp, and live calendar writes remain **NOT AUTHORIZED**.
+
+On 9 December 2026 the database package moved from Prisma 6.19.3 to Prisma 7.10.1, `@prisma/client` 7.10.1, and `@prisma/adapter-pg` 7.10.1. `@prisma/config@7.10.1` resolves `deepmerge-ts@8.0.2`. GHSA-ggr8-5vv4-36mx is gone, and the expired exception was removed. Sprint 14 has not started. The migration record is `docs/security/PRISMA_7_MIGRATION.md`.

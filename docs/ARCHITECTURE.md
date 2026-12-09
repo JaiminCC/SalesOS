@@ -87,6 +87,8 @@ Rules:
 
 The runtime database role is not the migration owner, is not a superuser, and does not have `BYPASSRLS`. Tables that hold tenant data use `ENABLE` and `FORCE ROW LEVEL SECURITY`.
 
+Prisma 7.10.1 builds each client in `createPrismaClient` with its own `pg` pool and `@prisma/adapter-pg`. The application, worker, and identity processes pass `DATABASE_URL_APP`, `DATABASE_URL_WORKER`, and `DATABASE_URL_IDENTITY`. They do not share a pool, and none of those pools uses the superuser `DATABASE_URL`. `salesos_directory` remains the owner of security-definer functions and is not a Prisma client. `$disconnect` disposes the external pool. The migration URL stays `DATABASE_URL` in `packages/database/prisma.config.ts`. The evidence is in `docs/security/PRISMA_7_RLS_VALIDATION.md`.
+
 ## 4. Authentication and RBAC
 
 ### 4.1 Sessions
@@ -420,3 +422,9 @@ Each step is an allowlisted internal tool. `mailbox.send`, `whatsapp.send`, `cam
 Live email, live WhatsApp, and live calendar writes remain **NOT AUTHORIZED**. External provider verification remains **PENDING**.
 
 The worker and API pass a provider function only when `liveEmailSendEnabled` is true. That function is false when `NODE_ENV` is `test`, when `CI` is `true`, and unless the deployment variable is exactly `true`. The default is off. The database writes an `IN_FLIGHT` attempt and one quota reservation before the HTTP call, then rechecks revocation version, policy revision, approval, and activation state. That recheck and the HTTP call are not atomic. `PROVIDER_ACCEPTED` is not delivery. `DELIVERY_UNKNOWN` is not retried. Graph creates a draft with `Prefer: IdType="ImmutableId"` and does not invent an id when the response has none. That correlation is stub tested, not live verified. Attachments are `NOT SUPPORTED`. The agent tool registry has no live send tool. See `docs/OUTBOUND_QUOTA_RESERVATIONS.md`, `docs/SEND_AUTHORIZATION_FENCING.md`, and `docs/LIVE_EMAIL_SEND_ACCEPTANCE.md`.
+
+## 27. Analytics (Sprint 13)
+
+Signed-in Analytics uses `AnalyticsDesk` at `/workspace/analytics`. The signed-out page remains the existing demonstration. Signed-in counts come from `readAnalytics` over the caller's tenant. The catalog in `packages/shared/src/analytics.ts` is the only metric definition. A route returns the metric family its permission allows. Overview stays a fixed executive set.
+
+Snapshots replace one row per tenant, bucket start, and definition version. They are not incremented. A killed persist transaction does not leave a snapshot. Report definitions are validated objects. The server builds CSV from metric rows and escapes formula characters. Opportunities are created only by `analytics.revenue.manage`. Amounts stay in integer minor units and are never added across currencies. Recognized revenue has no source table and stays `UNAVAILABLE`. Attribution is `ATTRIBUTION_UNKNOWN` until a person stores a manual link. No analytics path sends email, WhatsApp, or a calendar write.

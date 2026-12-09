@@ -40,6 +40,8 @@ export const NAVIGATION_TYPES = [
   'calendar_meeting',
   'calendar_meeting_type',
   'agent_workflow',
+  'analytics_report',
+  'sales_opportunity',
 ] as const;
 
 export class CreateNavigationDto {
