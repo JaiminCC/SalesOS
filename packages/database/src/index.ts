@@ -27,7 +27,7 @@ export { claimWorkflowLease, commitWorkflowLease, recoverExpiredLeases } from '.
 export { AnalyticsError, aggregateAnalytics, analyticsBundle, archiveAnalyticsReport, cloneAnalyticsReport, confirmAttribution, createOpportunity, exportAnalyticsReport, listAnalyticsReportVersions, listAnalyticsReports, recoverExpiredAnalytics, reviseAnalyticsReport, runAnalyticsReport, saveAnalyticsReport } from './analytics-work';
 export { enqueueDueAnalyticsSchedules, executeAnalyticsSchedule, listAnalyticsSchedules, recoverExpiredScheduleLeases, saveAnalyticsSchedule, updateAnalyticsSchedule } from './analytics-schedule';
 export type { WorkflowPause } from './workflow-work';
-export { EnterpriseError, assertEntitlement, assignPlan, completeUsage, createDraftInvoice, ensureTrial, issueInvoice, recordSandboxPayment, reserveUsage, saveBillingAccount } from './enterprise-billing';
+export { EnterpriseError, accountCrmLeadUsage, assertEntitlement, assignPlan, completeUsage, createDraftInvoice, ensureTrial, issueInvoice, recordSandboxPayment, reserveUsage, saveBillingAccount } from './enterprise-billing';
 export { createIncident, findOidcLink, linkOidcSubject, listIncidents as listEnterpriseIncidents, listOidcProviders, readFeatureFlag, readSecurityPolicy, saveFeatureFlag, saveIntegration, saveOidcProvider, savePreferences, saveSecurityPolicy } from './enterprise-access';
 export { sandboxSignature, sandboxSignatureValid, signLocalOidc, verifyLocalOidc } from './oidc-token';
 export { generateTotpSecret, otpauthUri, totpCode, verifyTotp } from './totp';

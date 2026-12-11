@@ -23,6 +23,8 @@ export default function AgentWorkspace({ agentType, notify, onNavigate }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [data, setData] = useState(null);
+  const [running, setRunning] = useState(false);
+  const [runState, setRunState] = useState('');
 
   async function load() {
     setLoading(true);
@@ -37,6 +39,30 @@ export default function AgentWorkspace({ agentType, notify, onNavigate }) {
   }
 
   useEffect(() => { load(); }, [agentType]);
+
+  async function runFixture() {
+    if (running || !data?.tools?.[0]) return;
+    setRunning(true);
+    setError('');
+    try {
+      const created = await managementRequest('workflows/drafts/create', { name: `Fixture ${agentType}` });
+      const draft = await managementRequest('workflows/drafts/get', { id: created.id });
+      const tool = data.tools[0];
+      const sideEffect = tool.endsWith('.read') || tool.endsWith('.search') || tool === 'compliance.review' ? 'PURE_READ' : 'INTERNAL_PROPOSAL';
+      const graph = [{ stepKey: 'check', agentType, tool, dependsOn: [], approval: 'none', sideEffect, retries: 0, timeoutMs: 10000, onFailure: 'stop', condition: 'always' }];
+      const saved = await managementRequest('workflows/drafts/save', { id: created.id, revision: draft.revision, graphJson: JSON.stringify(graph), maxSteps: 4 });
+      if (!saved.validation?.ok) throw new Error(`Validation ${saved.validation?.code || 'rejected'}`);
+      await managementRequest('workflows/publish', { id: created.id });
+      const started = await managementRequest('workflows/start', { definitionId: created.id, goal: `Labeled fixture for ${agentType}`, evidenceMode: 'LABELED_FIXTURE', maxSteps: 4 });
+      setRunState(started.state);
+      notify(`Labeled fixture run is ${started.state}. This is not a model execution. Nothing was sent.`);
+      await load();
+    } catch (cause) {
+      setError(cause.message);
+    } finally {
+      setRunning(false);
+    }
+  }
 
   return (
     <ManagementPageLayout>
@@ -55,6 +81,9 @@ export default function AgentWorkspace({ agentType, notify, onNavigate }) {
               <article className="kpi" key={label}><small>{label}</small><strong>{String(value)}</strong></article>
             ))}
           </div>
+          <p>Fixture execution uses the stored workflow engine. It is not a live model call and cannot send.</p>
+          <button className="btn btn-primary" type="button" disabled={running || !data.enabled} onClick={() => runFixture()}>{running ? 'Running labeled fixture' : 'Run labeled fixture'}</button>
+          {runState && <p>Latest labeled fixture state {runState}.</p>}
           <p>Last error: {data.lastError ?? 'None recorded'}.</p>
           <h3>Recent steps</h3>
           <ul>{data.steps.map((step) => <li key={step.stepKey + step.state}>{step.stepKey} · {step.state} · attempt {step.attempt} · lease {step.leaseVersion}</li>)}{data.steps.length === 0 && <li>No runs for this agent yet.</li>}</ul>

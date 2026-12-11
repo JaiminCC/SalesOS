@@ -15,6 +15,51 @@ const { Client } = createRequire(resolve(repoRoot, 'packages/database/package.js
 const password = 'browser-mailbox-pass';
 const env = e2eProcessEnv(loadRootEnv());
 
+test('mailbox submission persists the reviewed draft five times', async ({ page }) => {
+  test.setTimeout(180_000);
+  const stamp = Date.now().toString();
+  const organization = `Mailbox Repeat ${stamp}`;
+  await registerAndSignIn(page, `repeat-${stamp}@example.com`, 'Repeat Owner', organization);
+  await page.getByRole('button', { name: /AI Conversations/ }).click();
+  await page.getByRole('button', { name: 'Add mailbox' }).click();
+  await page.getByLabel('Mailbox address').fill(`repeat-${stamp}@example.com`);
+  await page.getByRole('button', { name: 'Save' }).click();
+  for (let iteration = 1; iteration <= 5; iteration += 1) {
+    const subject = `Repeat reply ${iteration}`;
+    await page.getByRole('button', { name: 'Drafts', exact: true }).click();
+    await page.getByRole('button', { name: 'Add draft' }).click();
+    await page.getByLabel('Mailbox').selectOption({ label: `repeat-${stamp}@example.com` });
+    await page.getByLabel('Subject').fill(subject);
+    await page.getByLabel('Body').fill(`Persisted body ${iteration}`);
+    await page.getByRole('button', { name: 'Save draft' }).click();
+    await page.getByRole('row', { name: subject }).getByRole('button', { name: 'View' }).click();
+    const submitted = page.waitForResponse((response) => response.url().includes('/management/drafts/submit') && response.request().method() === 'POST');
+    await page.getByRole('button', { name: 'Submit for review' }).click();
+    const submitResponse = await submitted;
+    expect(submitResponse.ok()).toBeTruthy();
+    await expect(page.getByText('Status PENDING_REVIEW')).toBeVisible();
+    await page.reload();
+    await expect(page.getByRole('heading', { name: subject })).toBeVisible();
+    await expect(page.getByText('Status PENDING_REVIEW')).toBeVisible();
+    await page.getByRole('button', { name: 'Back' }).click();
+  }
+  const client = new Client({ connectionString: env.DATABASE_URL });
+  await client.connect();
+  try {
+    const stored = await client.query<{ subject: string; status: string }>(
+      `SELECT d.subject, d.status
+       FROM mailbox_drafts d
+       JOIN tenants t ON t.id = d.tenant_id
+       WHERE t.name = $1
+       ORDER BY d.subject`,
+      [organization],
+    );
+    expect(stored.rows).toEqual([1, 2, 3, 4, 5].map((iteration) => ({ subject: `Repeat reply ${iteration}`, status: 'PENDING_REVIEW' })));
+  } finally {
+    await client.end();
+  }
+});
+
 test('signed-in inbox uses capture mail and does not claim a live send', async ({ page }) => {
   test.setTimeout(120_000);
   const stamp = Date.now().toString();
@@ -129,8 +174,27 @@ test('inbox links, ownership, drafts, and a second tab stay inside the signed-in
   await page.getByRole('button', { name: 'Save draft' }).click();
   await page.getByRole('button', { name: 'View', exact: true }).click();
   await expect(page).toHaveURL(/\/workspace\/inbox\/view$/);
+  const submitted = page.waitForResponse((response) => response.url().includes('/management/drafts/submit') && response.request().method() === 'POST');
   await page.getByRole('button', { name: 'Submit for review' }).click();
+  const submitResponse = await submitted;
+  expect(submitResponse.ok()).toBeTruthy();
+  const submitBody = await submitResponse.json() as { data?: { id?: string; status?: string } };
+  expect(submitBody.data?.status).toBe('PENDING_REVIEW');
   await expect(page.getByText('Submitted for review. Nothing was sent.')).toBeVisible();
+  await expect(page.getByText('Status PENDING_REVIEW')).toBeVisible();
+  await page.reload();
+  await expect(page.getByText('Status PENDING_REVIEW')).toBeVisible();
+  const persisted = new Client({ connectionString: env.DATABASE_URL });
+  await persisted.connect();
+  try {
+    const stored = await persisted.query<{ status: string }>(
+      `SELECT d.status FROM mailbox_drafts d JOIN tenants t ON t.id = d.tenant_id WHERE t.name = $1 AND d.subject = 'Reply'`,
+      [organization],
+    );
+    expect(stored.rows).toEqual([{ status: 'PENDING_REVIEW' }]);
+  } finally {
+    await persisted.end();
+  }
 
   const reviewerEmail = `inbox-review-${stamp}@example.com`;
   const reviewerContext = await browser.newContext();

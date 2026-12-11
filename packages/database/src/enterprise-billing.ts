@@ -49,25 +49,50 @@ export async function assignPlan(prisma: PrismaClient, actor: Actor, planCode: s
 export async function assertEntitlement(prisma: PrismaClient, actor: Actor, featureKey: string) {
   return withTenant(prisma, actor.tenantId, async (tx) => {
     const subscription = await openOrCreateTrial(tx, actor);
-    if (!OPEN_STATUSES.includes(subscription.status as (typeof OPEN_STATUSES)[number])) {
-      throw new EnterpriseError('ENTITLEMENT_DENIED', 402);
-    }
-    if (subscription.status === 'TRIALING' && subscription.trialEndsAt && subscription.trialEndsAt.getTime() < Date.now()) {
-      await tx.subscription.update({ where: { tenantId_id: { tenantId: actor.tenantId, id: subscription.id } }, data: { status: 'EXPIRED' } });
-      throw new EnterpriseError('TRIAL_EXPIRED', 402);
-    }
-    const override = await tx.entitlementOverride.findFirst({
-      where: { tenantId: actor.tenantId, featureKey },
-      orderBy: { createdAt: 'desc' },
-    });
-    if (override) {
-      if (!override.allowed) throw new EnterpriseError('ENTITLEMENT_DENIED', 402);
-      return subscription.id;
-    }
-    const enabled = flags(subscription.entitlements)[featureKey];
-    if (enabled === false) throw new EnterpriseError('ENTITLEMENT_DENIED', 402);
+    await assertFeature(tx, actor, subscription, featureKey);
     return subscription.id;
   });
+}
+
+export async function accountCrmLeadUsage<T>(
+  tx: Client,
+  actor: Actor,
+  sourceEventId: string,
+  persistLead: () => Promise<T>,
+): Promise<{ duplicate: boolean; result: T | null; usageId: string; state: string }> {
+  assertAmount(1);
+  const active = await tx.$queryRaw<Array<{ ok: boolean }>>`SELECT public.tenant_is_active(${actor.tenantId}::uuid) AS ok`;
+  if (active[0]?.ok !== true) throw new EnterpriseError('TENANT_SUSPENDED', 409);
+  const subscription = await openOrCreateTrial(tx, actor);
+  await assertFeature(tx, actor, subscription, 'crm.leads');
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`${actor.tenantId}:crm.leads`}, 0))`;
+  const existing = await tx.usageMeterEntry.findUnique({
+    where: { tenantId_dimension_sourceEventId: { tenantId: actor.tenantId, dimension: 'crm.leads', sourceEventId } },
+  });
+  if (existing?.state === 'COMPLETED') return { duplicate: true, result: null, usageId: existing.id, state: existing.state };
+  if (existing?.state === 'RESERVED') {
+    const result = await persistLead();
+    await tx.usageMeterEntry.update({
+      where: { tenantId_id: { tenantId: actor.tenantId, id: existing.id } },
+      data: { state: 'COMPLETED' },
+    });
+    return { duplicate: false, result, usageId: existing.id, state: 'COMPLETED' };
+  }
+  if (existing) throw new EnterpriseError('USAGE_NOT_RESERVED', 409);
+  const used = await reservedOrCompleted(tx, actor.tenantId, 'crm.leads');
+  if (used + 1 > subscription.crmLeadLimit) throw new EnterpriseError('QUOTA_EXCEEDED', 402);
+  const result = await persistLead();
+  const row = await tx.usageMeterEntry.create({
+    data: {
+      tenantId: actor.tenantId,
+      dimension: 'crm.leads',
+      sourceEventId,
+      amount: 1,
+      state: 'COMPLETED',
+      periodStart: meterPeriod(),
+    },
+  });
+  return { duplicate: false, result, usageId: row.id, state: row.state };
 }
 
 export async function reserveUsage(prisma: PrismaClient, actor: Actor, dimension: string, sourceEventId: string, amount: number) {
@@ -79,12 +104,8 @@ export async function reserveUsage(prisma: PrismaClient, actor: Actor, dimension
       where: { tenantId_dimension_sourceEventId: { tenantId: actor.tenantId, dimension, sourceEventId } },
     });
     if (existing) return { id: existing.id, state: existing.state, duplicate: true };
-    const used = await tx.usageMeterEntry.aggregate({
-      where: { tenantId: actor.tenantId, dimension, state: { in: ['RESERVED', 'COMPLETED'] } },
-      _sum: { amount: true },
-    });
     const limit = dimension === 'workflow.executions' ? subscription.workflowLimit : subscription.crmLeadLimit;
-    if ((used._sum.amount ?? 0) + amount > limit) throw new EnterpriseError('QUOTA_EXCEEDED', 402);
+    if ((await reservedOrCompleted(tx, actor.tenantId, dimension)) + amount > limit) throw new EnterpriseError('QUOTA_EXCEEDED', 402);
     const row = await tx.usageMeterEntry.create({
       data: {
         tenantId: actor.tenantId,
@@ -92,7 +113,7 @@ export async function reserveUsage(prisma: PrismaClient, actor: Actor, dimension
         sourceEventId,
         amount,
         state: 'RESERVED',
-        periodStart: new Date(new Date().toISOString().slice(0, 10)),
+        periodStart: meterPeriod(),
       },
     });
     return { id: row.id, state: row.state, duplicate: false };
@@ -266,6 +287,42 @@ async function openOrCreateTrial(tx: Client, actor: Actor) {
   });
   await recordEvent(tx, actor, created.id, 'trial.opened', {});
   return created;
+}
+
+async function assertFeature(
+  tx: Client,
+  actor: Actor,
+  subscription: { id: string; status: string; trialEndsAt: Date | null; entitlements: Prisma.JsonValue },
+  featureKey: string,
+) {
+  if (!OPEN_STATUSES.includes(subscription.status as (typeof OPEN_STATUSES)[number])) {
+    throw new EnterpriseError('ENTITLEMENT_DENIED', 402);
+  }
+  if (subscription.status === 'TRIALING' && subscription.trialEndsAt && subscription.trialEndsAt.getTime() < Date.now()) {
+    await tx.subscription.update({ where: { tenantId_id: { tenantId: actor.tenantId, id: subscription.id } }, data: { status: 'EXPIRED' } });
+    throw new EnterpriseError('TRIAL_EXPIRED', 402);
+  }
+  const override = await tx.entitlementOverride.findFirst({
+    where: { tenantId: actor.tenantId, featureKey },
+    orderBy: { createdAt: 'desc' },
+  });
+  if (override) {
+    if (!override.allowed) throw new EnterpriseError('ENTITLEMENT_DENIED', 402);
+    return;
+  }
+  if (flags(subscription.entitlements)[featureKey] === false) throw new EnterpriseError('ENTITLEMENT_DENIED', 402);
+}
+
+async function reservedOrCompleted(tx: Client, tenantId: string, dimension: string): Promise<number> {
+  const used = await tx.usageMeterEntry.aggregate({
+    where: { tenantId, dimension, state: { in: ['RESERVED', 'COMPLETED'] } },
+    _sum: { amount: true },
+  });
+  return used._sum.amount ?? 0;
+}
+
+function meterPeriod(): Date {
+  return new Date(new Date().toISOString().slice(0, 10));
 }
 
 function presentSubscription(row: { id: string; planCode: string; status: string; currency: string }) {

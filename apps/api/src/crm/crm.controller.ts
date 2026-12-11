@@ -11,6 +11,7 @@ import {
   BulkIdsDto,
   ContactBodyDto,
   ContactChangeDto,
+  ContactConsentDto,
   ContactListDto,
   DiscoveryCreateDto,
   IdDto,
@@ -83,6 +84,11 @@ export class CrmController {
   @Post('contacts/update') @HttpCode(200) @RequirePermissions('crm.contacts.write')
   updateContact(@Body() body: ContactChangeDto, @Req() request: AuthenticatedRequest) {
     return this.ok(this.crm.updateContact(request.auth!, body, request.requestId), request.requestId);
+  }
+
+  @Post('contacts/consent') @HttpCode(200) @RequirePermissions('crm.contacts.write')
+  recordConsent(@Body() body: ContactConsentDto, @Req() request: AuthenticatedRequest) {
+    return this.ok(this.crm.recordConsent(request.auth!, body, request.requestId), request.requestId);
   }
 
   @Post('leads/summary') @HttpCode(200) @RequirePermissions('crm.leads.read')

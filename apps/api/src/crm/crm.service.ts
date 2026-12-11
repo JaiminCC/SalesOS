@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
 import {
   CRM_IMPORT_EVENT,
@@ -21,10 +22,12 @@ import {
 } from '@salesos/shared';
 import {
   Prisma,
+  accountCrmLeadUsage,
   decodeEncryptionKey,
   decryptField,
   emailHmac,
   encryptField,
+  EnterpriseError,
   importCrmBatch,
   lockAssignableOwner,
   runCrmDiscovery,
@@ -143,6 +146,21 @@ export class CrmService {
     }).catch((error) => this.rethrow(error));
   }
 
+  recordConsent(actor: SessionContext, body: { id: string; revision: number; consentState: 'KNOWN' | 'WITHDRAWN'; source: string }, requestId: string) {
+    const tenantId = this.tenant(actor);
+    return withTenant(this.database.prisma, tenantId, async (tx) => {
+      const current = await tx.crmContact.findUnique({ where: { tenantId_id: { tenantId, id: body.id } } });
+      if (!current || current.archivedAt) throw new ApiException(404, 'NOT_FOUND', 'Contact was not found');
+      if (current.revision !== body.revision) throw new ApiException(409, 'STALE_RECORD', 'This contact changed. Reload it and try again.');
+      const row = await tx.crmContact.update({
+        where: { tenantId_id: { tenantId, id: body.id } },
+        data: { consentState: body.consentState, source: body.source, revision: { increment: 1 } },
+      });
+      await this.audit(tx, tenantId, actor.userId, 'crm.contact.consent.record', 'crm_contact', row.id, requestId, { consentState: body.consentState, source: body.source, fictional: body.source === 'FICTIONAL_LOCAL' });
+      return this.contact(actor, row);
+    }).catch((error) => this.rethrow(error));
+  }
+
   updateContact(actor: SessionContext, body: ContactChangeDto, requestId: string) {
     const tenantId = this.tenant(actor);
     return withTenant(this.database.prisma, tenantId, async (tx) => {
@@ -192,9 +210,10 @@ export class CrmService {
     });
   }
 
-  createLead(actor: SessionContext, body: LeadBodyDto, requestId: string) {
+  async createLead(actor: SessionContext, body: LeadBodyDto, requestId: string) {
     const tenantId = this.tenant(actor);
-    return withTenant(this.database.prisma, tenantId, async (tx) => {
+    const leadId = randomUUID();
+    const settled = await withTenant(this.database.prisma, tenantId, async (tx) => {
       await this.requireAccount(tx, tenantId, body.accountId);
       if (body.contactId) await this.requireContact(tx, tenantId, body.contactId);
       if (body.productId) await this.requireProduct(tx, tenantId, body.productId);
@@ -202,25 +221,33 @@ export class CrmService {
         ? await tx.productVersion.findFirst({ where: { tenantId, productId: body.productId, status: 'PUBLISHED' }, orderBy: { versionNumber: 'desc' } })
         : null;
       const snapshot = published?.snapshot as { icps?: Array<{ name?: string }> } | undefined;
-      const row = await tx.crmLead.create({
-        data: {
-          tenantId,
-          accountId: body.accountId,
-          contactId: body.contactId,
-          productId: body.productId,
-          productVersionId: body.productVersionId ?? published?.id,
-          icpName: body.icpName || snapshot?.icps?.[0]?.name,
-          sourceType: body.sourceType,
-          sourceRef: body.sourceRef,
-          eligibilityState: 'CONSENT_UNKNOWN',
-          createdBy: actor.userId,
-        },
-        include: { account: true },
+      return accountCrmLeadUsage(tx, { tenantId, userId: actor.userId }, leadId, async () => {
+        const row = await tx.crmLead.create({
+          data: {
+            id: leadId,
+            tenantId,
+            accountId: body.accountId,
+            contactId: body.contactId,
+            productId: body.productId,
+            productVersionId: body.productVersionId ?? published?.id,
+            icpName: body.icpName || snapshot?.icps?.[0]?.name,
+            sourceType: body.sourceType,
+            sourceRef: body.sourceRef,
+            eligibilityState: 'CONSENT_UNKNOWN',
+            createdBy: actor.userId,
+          },
+          include: { account: true },
+        });
+        await tx.crmStageHistory.create({ data: { tenantId, leadId: row.id, toStage: 'NEW', reason: 'Lead created', actorId: actor.userId } });
+        await this.audit(tx, tenantId, actor.userId, 'crm.lead.create', 'crm_lead', row.id, requestId);
+        return this.lead(row);
       });
-      await tx.crmStageHistory.create({ data: { tenantId, leadId: row.id, toStage: 'NEW', reason: 'Lead created', actorId: actor.userId } });
-      await this.audit(tx, tenantId, actor.userId, 'crm.lead.create', 'crm_lead', row.id, requestId);
-      return this.lead(row);
-    }).catch((error) => this.rethrow(error));
+    }).catch((error: unknown) => {
+      if (error instanceof EnterpriseError) throw new ApiException(error.status, error.code, error.code);
+      throw this.rethrow(error);
+    });
+    if (!settled.result) throw new ApiException(409, 'DUPLICATE', 'This lead usage was already recorded');
+    return settled.result;
   }
 
   updateLead(actor: SessionContext, body: LeadChangeDto, requestId: string) {
@@ -658,6 +685,7 @@ export class CrmService {
   savePolicy(actor: SessionContext, body: PolicyBodyDto, requestId: string) {
     const tenantId = this.tenant(actor);
     this.assertZone(body.timezone);
+    if (body.startMinute >= body.endMinute) throw new ApiException(422, 'INVALID_WINDOW', 'The contact window must start before it ends. Overnight windows are not supported.');
     return withTenant(this.database.prisma, tenantId, async (tx) => {
       const row = await tx.crmContactPolicy.upsert({
         where: { tenantId },

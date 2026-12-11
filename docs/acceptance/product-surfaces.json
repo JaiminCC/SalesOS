@@ -1,0 +1,960 @@
+{
+  "count": 106,
+  "note": "SOURCE_REVIEWED means the surface exists and an older spec may cover part of the module. It is not a Phase 2.1 assertion for that individual control.",
+  "surfaces": [
+    {
+      "key": "crm.companies",
+      "module": "CRM",
+      "displayName": "companies",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "BROWSER_VERIFIED",
+      "evidence": "apps/web/e2e/crm.spec.ts",
+      "phase21Executed": true
+    },
+    {
+      "key": "crm.contacts",
+      "module": "CRM",
+      "displayName": "contacts",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "BROWSER_VERIFIED",
+      "evidence": "apps/web/e2e/crm.spec.ts",
+      "phase21Executed": true
+    },
+    {
+      "key": "crm.leads",
+      "module": "CRM",
+      "displayName": "leads",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "BROWSER_VERIFIED",
+      "evidence": "apps/web/e2e/crm.spec.ts",
+      "phase21Executed": true
+    },
+    {
+      "key": "crm.imports",
+      "module": "CRM",
+      "displayName": "imports",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "BROWSER_VERIFIED",
+      "evidence": "apps/web/e2e/crm.spec.ts",
+      "phase21Executed": true
+    },
+    {
+      "key": "crm.discovery",
+      "module": "CRM",
+      "displayName": "discovery",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "BROWSER_VERIFIED",
+      "evidence": "apps/web/e2e/crm.spec.ts",
+      "phase21Executed": true
+    },
+    {
+      "key": "crm.suppression",
+      "module": "CRM",
+      "displayName": "suppression",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "BROWSER_VERIFIED",
+      "evidence": "apps/web/e2e/crm.spec.ts",
+      "phase21Executed": true
+    },
+    {
+      "key": "crm.duplicates",
+      "module": "CRM",
+      "displayName": "duplicates",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "BROWSER_VERIFIED",
+      "evidence": "apps/web/e2e/crm.spec.ts",
+      "phase21Executed": true
+    },
+    {
+      "key": "crm.contactWindows",
+      "module": "CRM",
+      "displayName": "contactWindows",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "BROWSER_VERIFIED",
+      "evidence": "apps/web/e2e/crm.spec.ts",
+      "phase21Executed": true
+    },
+    {
+      "key": "campaigns.campaigns",
+      "module": "Campaigns",
+      "displayName": "campaigns",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "BROWSER_VERIFIED",
+      "evidence": "apps/web/e2e/campaign-surfaces.spec.ts",
+      "phase21Executed": true
+    },
+    {
+      "key": "campaigns.segments",
+      "module": "Campaigns",
+      "displayName": "segments",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "BROWSER_VERIFIED",
+      "evidence": "apps/web/e2e/campaign-surfaces.spec.ts",
+      "phase21Executed": true
+    },
+    {
+      "key": "campaigns.templates",
+      "module": "Campaigns",
+      "displayName": "templates",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "BROWSER_VERIFIED",
+      "evidence": "apps/web/e2e/campaign-surfaces.spec.ts",
+      "phase21Executed": true
+    },
+    {
+      "key": "campaigns.analytics",
+      "module": "Campaigns",
+      "displayName": "analytics",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "BROWSER_VERIFIED",
+      "evidence": "apps/web/e2e/campaign-surfaces.spec.ts",
+      "phase21Executed": true
+    },
+    {
+      "key": "campaigns.sequences",
+      "module": "Campaigns",
+      "displayName": "sequences",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "BROWSER_VERIFIED",
+      "evidence": "apps/web/e2e/campaign.spec.ts",
+      "phase21Executed": true
+    },
+    {
+      "key": "campaigns.monitor",
+      "module": "Campaigns",
+      "displayName": "monitor",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "BROWSER_VERIFIED",
+      "evidence": "apps/web/e2e/campaign.spec.ts",
+      "phase21Executed": true
+    },
+    {
+      "key": "ai.agents.LEAD_DISCOVERY",
+      "module": "AI Agents",
+      "displayName": "LEAD_DISCOVERY",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "BROWSER_VERIFIED",
+      "evidence": "apps/web/e2e/agent-fixtures.spec.ts",
+      "phase21Executed": true
+    },
+    {
+      "key": "ai.agents.LEAD_QUALIFICATION",
+      "module": "AI Agents",
+      "displayName": "LEAD_QUALIFICATION",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "BROWSER_VERIFIED",
+      "evidence": "apps/web/e2e/agent-fixtures.spec.ts",
+      "phase21Executed": true
+    },
+    {
+      "key": "ai.agents.CAMPAIGN_STRATEGY",
+      "module": "AI Agents",
+      "displayName": "CAMPAIGN_STRATEGY",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "BROWSER_VERIFIED",
+      "evidence": "apps/web/e2e/agent-fixtures.spec.ts",
+      "phase21Executed": true
+    },
+    {
+      "key": "ai.agents.EMAIL_CONVERSATION",
+      "module": "AI Agents",
+      "displayName": "EMAIL_CONVERSATION",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "BROWSER_VERIFIED",
+      "evidence": "apps/web/e2e/agent-fixtures.spec.ts",
+      "phase21Executed": true
+    },
+    {
+      "key": "ai.agents.WHATSAPP_CONVERSATION",
+      "module": "AI Agents",
+      "displayName": "WHATSAPP_CONVERSATION",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "BROWSER_VERIFIED",
+      "evidence": "apps/web/e2e/agent-fixtures.spec.ts",
+      "phase21Executed": true
+    },
+    {
+      "key": "ai.agents.MEETING_SCHEDULING",
+      "module": "AI Agents",
+      "displayName": "MEETING_SCHEDULING",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "BROWSER_VERIFIED",
+      "evidence": "apps/web/e2e/agent-fixtures.spec.ts",
+      "phase21Executed": true
+    },
+    {
+      "key": "ai.agents.PRODUCT_KNOWLEDGE",
+      "module": "AI Agents",
+      "displayName": "PRODUCT_KNOWLEDGE",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "BROWSER_VERIFIED",
+      "evidence": "apps/web/e2e/agent-fixtures.spec.ts",
+      "phase21Executed": true
+    },
+    {
+      "key": "ai.agents.COMPLIANCE_POLICY",
+      "module": "AI Agents",
+      "displayName": "COMPLIANCE_POLICY",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "BROWSER_VERIFIED",
+      "evidence": "apps/web/e2e/agent-fixtures.spec.ts",
+      "phase21Executed": true
+    },
+    {
+      "key": "ai.agents.command",
+      "module": "AI Agents",
+      "displayName": "command",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "SOURCE_REVIEWED",
+      "evidence": "apps/web/e2e/agents.spec.ts",
+      "phase21Executed": false
+    },
+    {
+      "key": "ai.agents.agents",
+      "module": "AI Agents",
+      "displayName": "agents",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "SOURCE_REVIEWED",
+      "evidence": "apps/web/e2e/agents.spec.ts",
+      "phase21Executed": false
+    },
+    {
+      "key": "ai.agents.control",
+      "module": "AI Agents",
+      "displayName": "control",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "SOURCE_REVIEWED",
+      "evidence": "apps/web/e2e/agents.spec.ts",
+      "phase21Executed": false
+    },
+    {
+      "key": "ai.agents.inspector",
+      "module": "AI Agents",
+      "displayName": "inspector",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "SOURCE_REVIEWED",
+      "evidence": "apps/web/e2e/agents.spec.ts",
+      "phase21Executed": false
+    },
+    {
+      "key": "ai.agents.workflow",
+      "module": "AI Agents",
+      "displayName": "workflow",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "SOURCE_REVIEWED",
+      "evidence": "apps/web/e2e/agents.spec.ts",
+      "phase21Executed": false
+    },
+    {
+      "key": "ai.agents.approvals",
+      "module": "AI Agents",
+      "displayName": "approvals",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "SOURCE_REVIEWED",
+      "evidence": "apps/web/e2e/agents.spec.ts",
+      "phase21Executed": false
+    },
+    {
+      "key": "ai.agents.models",
+      "module": "AI Agents",
+      "displayName": "models",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "SOURCE_REVIEWED",
+      "evidence": "apps/web/e2e/agents.spec.ts",
+      "phase21Executed": false
+    },
+    {
+      "key": "communications.inbox.connections",
+      "module": "Communications",
+      "displayName": "inbox.connections",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "SOURCE_REVIEWED",
+      "evidence": "apps/web/e2e/mailbox.spec.ts",
+      "phase21Executed": false
+    },
+    {
+      "key": "communications.inbox.threads",
+      "module": "Communications",
+      "displayName": "inbox.threads",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "SOURCE_REVIEWED",
+      "evidence": "apps/web/e2e/mailbox.spec.ts",
+      "phase21Executed": false
+    },
+    {
+      "key": "communications.inbox.drafts",
+      "module": "Communications",
+      "displayName": "inbox.drafts",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "SOURCE_REVIEWED",
+      "evidence": "apps/web/e2e/mailbox.spec.ts",
+      "phase21Executed": false
+    },
+    {
+      "key": "communications.inbox.approvals",
+      "module": "Communications",
+      "displayName": "inbox.approvals",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "SOURCE_REVIEWED",
+      "evidence": "apps/web/e2e/mailbox.spec.ts",
+      "phase21Executed": false
+    },
+    {
+      "key": "communications.inbox.delivery",
+      "module": "Communications",
+      "displayName": "inbox.delivery",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "SOURCE_REVIEWED",
+      "evidence": "apps/web/e2e/mailbox.spec.ts",
+      "phase21Executed": false
+    },
+    {
+      "key": "communications.inbox.sending",
+      "module": "Communications",
+      "displayName": "inbox.sending",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "SOURCE_REVIEWED",
+      "evidence": "apps/web/e2e/mailbox.spec.ts",
+      "phase21Executed": false
+    },
+    {
+      "key": "communications.inbox.operations",
+      "module": "Communications",
+      "displayName": "inbox.operations",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "SOURCE_REVIEWED",
+      "evidence": "apps/web/e2e/mailbox.spec.ts",
+      "phase21Executed": false
+    },
+    {
+      "key": "communications.inbox.syncs",
+      "module": "Communications",
+      "displayName": "inbox.syncs",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "SOURCE_REVIEWED",
+      "evidence": "apps/web/e2e/mailbox.spec.ts",
+      "phase21Executed": false
+    },
+    {
+      "key": "communications.inbox.alerts",
+      "module": "Communications",
+      "displayName": "inbox.alerts",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "SOURCE_REVIEWED",
+      "evidence": "apps/web/e2e/mailbox.spec.ts",
+      "phase21Executed": false
+    },
+    {
+      "key": "communications.whatsapp.overview",
+      "module": "Communications",
+      "displayName": "whatsapp.overview",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "SOURCE_REVIEWED",
+      "evidence": "apps/web/e2e/mailbox.spec.ts",
+      "phase21Executed": false
+    },
+    {
+      "key": "communications.whatsapp.connections",
+      "module": "Communications",
+      "displayName": "whatsapp.connections",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "SOURCE_REVIEWED",
+      "evidence": "apps/web/e2e/mailbox.spec.ts",
+      "phase21Executed": false
+    },
+    {
+      "key": "communications.whatsapp.phones",
+      "module": "Communications",
+      "displayName": "whatsapp.phones",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "SOURCE_REVIEWED",
+      "evidence": "apps/web/e2e/mailbox.spec.ts",
+      "phase21Executed": false
+    },
+    {
+      "key": "communications.whatsapp.conversations",
+      "module": "Communications",
+      "displayName": "whatsapp.conversations",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "SOURCE_REVIEWED",
+      "evidence": "apps/web/e2e/mailbox.spec.ts",
+      "phase21Executed": false
+    },
+    {
+      "key": "communications.whatsapp.templates",
+      "module": "Communications",
+      "displayName": "whatsapp.templates",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "SOURCE_REVIEWED",
+      "evidence": "apps/web/e2e/mailbox.spec.ts",
+      "phase21Executed": false
+    },
+    {
+      "key": "communications.whatsapp.alerts",
+      "module": "Communications",
+      "displayName": "whatsapp.alerts",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "SOURCE_REVIEWED",
+      "evidence": "apps/web/e2e/mailbox.spec.ts",
+      "phase21Executed": false
+    },
+    {
+      "key": "meetings.overview",
+      "module": "Meetings",
+      "displayName": "overview",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "SOURCE_REVIEWED",
+      "evidence": "apps/web/e2e/calendar.spec.ts",
+      "phase21Executed": false
+    },
+    {
+      "key": "meetings.meetings",
+      "module": "Meetings",
+      "displayName": "meetings",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "SOURCE_REVIEWED",
+      "evidence": "apps/web/e2e/calendar.spec.ts",
+      "phase21Executed": false
+    },
+    {
+      "key": "meetings.requests",
+      "module": "Meetings",
+      "displayName": "requests",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "SOURCE_REVIEWED",
+      "evidence": "apps/web/e2e/calendar.spec.ts",
+      "phase21Executed": false
+    },
+    {
+      "key": "meetings.availability",
+      "module": "Meetings",
+      "displayName": "availability",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "SOURCE_REVIEWED",
+      "evidence": "apps/web/e2e/calendar.spec.ts",
+      "phase21Executed": false
+    },
+    {
+      "key": "meetings.types",
+      "module": "Meetings",
+      "displayName": "types",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "SOURCE_REVIEWED",
+      "evidence": "apps/web/e2e/calendar.spec.ts",
+      "phase21Executed": false
+    },
+    {
+      "key": "meetings.connections",
+      "module": "Meetings",
+      "displayName": "connections",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "SOURCE_REVIEWED",
+      "evidence": "apps/web/e2e/calendar.spec.ts",
+      "phase21Executed": false
+    },
+    {
+      "key": "meetings.policies",
+      "module": "Meetings",
+      "displayName": "policies",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "SOURCE_REVIEWED",
+      "evidence": "apps/web/e2e/calendar.spec.ts",
+      "phase21Executed": false
+    },
+    {
+      "key": "meetings.proposals",
+      "module": "Meetings",
+      "displayName": "proposals",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "SOURCE_REVIEWED",
+      "evidence": "apps/web/e2e/calendar.spec.ts",
+      "phase21Executed": false
+    },
+    {
+      "key": "meetings.notes",
+      "module": "Meetings",
+      "displayName": "notes",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "SOURCE_REVIEWED",
+      "evidence": "apps/web/e2e/calendar.spec.ts",
+      "phase21Executed": false
+    },
+    {
+      "key": "meetings.tasks",
+      "module": "Meetings",
+      "displayName": "tasks",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "SOURCE_REVIEWED",
+      "evidence": "apps/web/e2e/calendar.spec.ts",
+      "phase21Executed": false
+    },
+    {
+      "key": "meetings.operations",
+      "module": "Meetings",
+      "displayName": "operations",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "SOURCE_REVIEWED",
+      "evidence": "apps/web/e2e/calendar.spec.ts",
+      "phase21Executed": false
+    },
+    {
+      "key": "meetings.audit",
+      "module": "Meetings",
+      "displayName": "audit",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "SOURCE_REVIEWED",
+      "evidence": "apps/web/e2e/calendar.spec.ts",
+      "phase21Executed": false
+    },
+    {
+      "key": "analytics.overview",
+      "module": "Analytics",
+      "displayName": "overview",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "BROWSER_VERIFIED",
+      "evidence": "apps/web/e2e/connected-journey.spec.ts",
+      "phase21Executed": true
+    },
+    {
+      "key": "analytics.revenue",
+      "module": "Analytics",
+      "displayName": "revenue",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "BROWSER_VERIFIED",
+      "evidence": "apps/web/e2e/connected-journey.spec.ts",
+      "phase21Executed": true
+    },
+    {
+      "key": "analytics.reports",
+      "module": "Analytics",
+      "displayName": "reports",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "BROWSER_VERIFIED",
+      "evidence": "apps/web/e2e/connected-journey.spec.ts",
+      "phase21Executed": true
+    },
+    {
+      "key": "analytics.exports",
+      "module": "Analytics",
+      "displayName": "exports",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "BROWSER_VERIFIED",
+      "evidence": "apps/web/e2e/connected-journey.spec.ts",
+      "phase21Executed": true
+    },
+    {
+      "key": "analytics.executive",
+      "module": "Analytics",
+      "displayName": "executive",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "SOURCE_REVIEWED",
+      "evidence": "apps/web/e2e/analytics.spec.ts",
+      "phase21Executed": false
+    },
+    {
+      "key": "analytics.funnel",
+      "module": "Analytics",
+      "displayName": "funnel",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "SOURCE_REVIEWED",
+      "evidence": "apps/web/e2e/analytics.spec.ts",
+      "phase21Executed": false
+    },
+    {
+      "key": "analytics.leads",
+      "module": "Analytics",
+      "displayName": "leads",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "SOURCE_REVIEWED",
+      "evidence": "apps/web/e2e/analytics.spec.ts",
+      "phase21Executed": false
+    },
+    {
+      "key": "analytics.campaigns",
+      "module": "Analytics",
+      "displayName": "campaigns",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "SOURCE_REVIEWED",
+      "evidence": "apps/web/e2e/analytics.spec.ts",
+      "phase21Executed": false
+    },
+    {
+      "key": "analytics.email",
+      "module": "Analytics",
+      "displayName": "email",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "SOURCE_REVIEWED",
+      "evidence": "apps/web/e2e/analytics.spec.ts",
+      "phase21Executed": false
+    },
+    {
+      "key": "analytics.whatsapp",
+      "module": "Analytics",
+      "displayName": "whatsapp",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "SOURCE_REVIEWED",
+      "evidence": "apps/web/e2e/analytics.spec.ts",
+      "phase21Executed": false
+    },
+    {
+      "key": "analytics.meetings",
+      "module": "Analytics",
+      "displayName": "meetings",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "SOURCE_REVIEWED",
+      "evidence": "apps/web/e2e/analytics.spec.ts",
+      "phase21Executed": false
+    },
+    {
+      "key": "analytics.agents",
+      "module": "Analytics",
+      "displayName": "agents",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "SOURCE_REVIEWED",
+      "evidence": "apps/web/e2e/analytics.spec.ts",
+      "phase21Executed": false
+    },
+    {
+      "key": "analytics.usage",
+      "module": "Analytics",
+      "displayName": "usage",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "SOURCE_REVIEWED",
+      "evidence": "apps/web/e2e/analytics.spec.ts",
+      "phase21Executed": false
+    },
+    {
+      "key": "analytics.forecast",
+      "module": "Analytics",
+      "displayName": "forecast",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "SOURCE_REVIEWED",
+      "evidence": "apps/web/e2e/analytics.spec.ts",
+      "phase21Executed": false
+    },
+    {
+      "key": "analytics.attribution",
+      "module": "Analytics",
+      "displayName": "attribution",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "SOURCE_REVIEWED",
+      "evidence": "apps/web/e2e/analytics.spec.ts",
+      "phase21Executed": false
+    },
+    {
+      "key": "analytics.builder",
+      "module": "Analytics",
+      "displayName": "builder",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "SOURCE_REVIEWED",
+      "evidence": "apps/web/e2e/analytics.spec.ts",
+      "phase21Executed": false
+    },
+    {
+      "key": "analytics.history",
+      "module": "Analytics",
+      "displayName": "history",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "SOURCE_REVIEWED",
+      "evidence": "apps/web/e2e/analytics.spec.ts",
+      "phase21Executed": false
+    },
+    {
+      "key": "analytics.schedules",
+      "module": "Analytics",
+      "displayName": "schedules",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "SOURCE_REVIEWED",
+      "evidence": "apps/web/e2e/analytics.spec.ts",
+      "phase21Executed": false
+    },
+    {
+      "key": "analytics.quality",
+      "module": "Analytics",
+      "displayName": "quality",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "SOURCE_REVIEWED",
+      "evidence": "apps/web/e2e/analytics.spec.ts",
+      "phase21Executed": false
+    },
+    {
+      "key": "analytics.operations",
+      "module": "Analytics",
+      "displayName": "operations",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "SOURCE_REVIEWED",
+      "evidence": "apps/web/e2e/analytics.spec.ts",
+      "phase21Executed": false
+    },
+    {
+      "key": "enterprise.security.overview",
+      "module": "Enterprise",
+      "displayName": "security.overview",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "SOURCE_REVIEWED",
+      "evidence": "apps/web/e2e/enterprise.spec.ts",
+      "phase21Executed": false
+    },
+    {
+      "key": "enterprise.security.sessions",
+      "module": "Enterprise",
+      "displayName": "security.sessions",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "SOURCE_REVIEWED",
+      "evidence": "apps/web/e2e/enterprise.spec.ts",
+      "phase21Executed": false
+    },
+    {
+      "key": "enterprise.security.events",
+      "module": "Enterprise",
+      "displayName": "security.events",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "SOURCE_REVIEWED",
+      "evidence": "apps/web/e2e/enterprise.spec.ts",
+      "phase21Executed": false
+    },
+    {
+      "key": "enterprise.security.mfa",
+      "module": "Enterprise",
+      "displayName": "security.mfa",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "SOURCE_REVIEWED",
+      "evidence": "apps/web/e2e/enterprise.spec.ts",
+      "phase21Executed": false
+    },
+    {
+      "key": "enterprise.security.billing",
+      "module": "Enterprise",
+      "displayName": "security.billing",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "SOURCE_REVIEWED",
+      "evidence": "apps/web/e2e/enterprise.spec.ts",
+      "phase21Executed": false
+    },
+    {
+      "key": "enterprise.security.usage",
+      "module": "Enterprise",
+      "displayName": "security.usage",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "SOURCE_REVIEWED",
+      "evidence": "apps/web/e2e/enterprise.spec.ts",
+      "phase21Executed": false
+    },
+    {
+      "key": "enterprise.security.operations",
+      "module": "Enterprise",
+      "displayName": "security.operations",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "SOURCE_REVIEWED",
+      "evidence": "apps/web/e2e/enterprise.spec.ts",
+      "phase21Executed": false
+    },
+    {
+      "key": "enterprise.security.platform",
+      "module": "Enterprise",
+      "displayName": "security.platform",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "SOURCE_REVIEWED",
+      "evidence": "apps/web/e2e/enterprise.spec.ts",
+      "phase21Executed": false
+    },
+    {
+      "key": "enterprise.security.incidents",
+      "module": "Enterprise",
+      "displayName": "security.incidents",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "SOURCE_REVIEWED",
+      "evidence": "apps/web/e2e/enterprise.spec.ts",
+      "phase21Executed": false
+    },
+    {
+      "key": "enterprise.preferences",
+      "module": "Enterprise",
+      "displayName": "preferences",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "SOURCE_REVIEWED",
+      "evidence": "apps/web/e2e/enterprise.spec.ts",
+      "phase21Executed": false
+    },
+    {
+      "key": "enterprise.sso",
+      "module": "Enterprise",
+      "displayName": "sso",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "SOURCE_REVIEWED",
+      "evidence": "apps/web/e2e/enterprise.spec.ts",
+      "phase21Executed": false
+    },
+    {
+      "key": "enterprise.users",
+      "module": "Enterprise",
+      "displayName": "users",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "SOURCE_REVIEWED",
+      "evidence": "apps/web/e2e/enterprise.spec.ts",
+      "phase21Executed": false
+    },
+    {
+      "key": "enterprise.integrations",
+      "module": "Enterprise",
+      "displayName": "integrations",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "SOURCE_REVIEWED",
+      "evidence": "apps/web/e2e/enterprise.spec.ts",
+      "phase21Executed": false
+    },
+    {
+      "key": "enterprise.webhooks",
+      "module": "Enterprise",
+      "displayName": "webhooks",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "SOURCE_REVIEWED",
+      "evidence": "apps/web/e2e/enterprise.spec.ts",
+      "phase21Executed": false
+    },
+    {
+      "key": "enterprise.audit",
+      "module": "Enterprise",
+      "displayName": "audit",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "SOURCE_REVIEWED",
+      "evidence": "apps/web/e2e/enterprise.spec.ts",
+      "phase21Executed": false
+    },
+    {
+      "key": "enterprise.settings",
+      "module": "Enterprise",
+      "displayName": "settings",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "SOURCE_REVIEWED",
+      "evidence": "apps/web/e2e/enterprise.spec.ts",
+      "phase21Executed": false
+    },
+    {
+      "key": "enterprise.organizations",
+      "module": "Enterprise",
+      "displayName": "organizations",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "SOURCE_REVIEWED",
+      "evidence": "apps/web/e2e/enterprise.spec.ts",
+      "phase21Executed": false
+    },
+    {
+      "key": "enterprise.sessions",
+      "module": "Enterprise",
+      "displayName": "sessions",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "SOURCE_REVIEWED",
+      "evidence": "apps/web/e2e/enterprise.spec.ts",
+      "phase21Executed": false
+    },
+    {
+      "key": "enterprise.invitations",
+      "module": "Enterprise",
+      "displayName": "invitations",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "SOURCE_REVIEWED",
+      "evidence": "apps/web/e2e/enterprise.spec.ts",
+      "phase21Executed": false
+    },
+    {
+      "key": "enterprise.defaults",
+      "module": "Enterprise",
+      "displayName": "defaults",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "SOURCE_REVIEWED",
+      "evidence": "apps/web/e2e/enterprise.spec.ts",
+      "phase21Executed": false
+    },
+    {
+      "key": "enterprise.icps",
+      "module": "Enterprise",
+      "displayName": "icps",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "SOURCE_REVIEWED",
+      "evidence": "apps/web/e2e/enterprise.spec.ts",
+      "phase21Executed": false
+    },
+    {
+      "key": "enterprise.knowledge",
+      "module": "Enterprise",
+      "displayName": "knowledge",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "SOURCE_REVIEWED",
+      "evidence": "apps/web/e2e/enterprise.spec.ts",
+      "phase21Executed": false
+    },
+    {
+      "key": "enterprise.product.details",
+      "module": "Enterprise",
+      "displayName": "product.details",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "SOURCE_REVIEWED",
+      "evidence": "apps/web/e2e/enterprise.spec.ts",
+      "phase21Executed": false
+    },
+    {
+      "key": "enterprise.product.versions",
+      "module": "Enterprise",
+      "displayName": "product.versions",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "SOURCE_REVIEWED",
+      "evidence": "apps/web/e2e/enterprise.spec.ts",
+      "phase21Executed": false
+    },
+    {
+      "key": "enterprise.product.positioning",
+      "module": "Enterprise",
+      "displayName": "product.positioning",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "SOURCE_REVIEWED",
+      "evidence": "apps/web/e2e/enterprise.spec.ts",
+      "phase21Executed": false
+    },
+    {
+      "key": "enterprise.product.icp",
+      "module": "Enterprise",
+      "displayName": "product.icp",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "SOURCE_REVIEWED",
+      "evidence": "apps/web/e2e/enterprise.spec.ts",
+      "phase21Executed": false
+    },
+    {
+      "key": "enterprise.product.pricing",
+      "module": "Enterprise",
+      "displayName": "product.pricing",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "SOURCE_REVIEWED",
+      "evidence": "apps/web/e2e/enterprise.spec.ts",
+      "phase21Executed": false
+    },
+    {
+      "key": "enterprise.product.objections",
+      "module": "Enterprise",
+      "displayName": "product.objections",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "SOURCE_REVIEWED",
+      "evidence": "apps/web/e2e/enterprise.spec.ts",
+      "phase21Executed": false
+    },
+    {
+      "key": "enterprise.product.knowledge",
+      "module": "Enterprise",
+      "displayName": "product.knowledge",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "SOURCE_REVIEWED",
+      "evidence": "apps/web/e2e/enterprise.spec.ts",
+      "phase21Executed": false
+    },
+    {
+      "key": "enterprise.product.preview",
+      "module": "Enterprise",
+      "displayName": "product.preview",
+      "route": "see docs/PRODUCT_SCREEN_INVENTORY.md",
+      "status": "SOURCE_REVIEWED",
+      "evidence": "apps/web/e2e/enterprise.spec.ts",
+      "phase21Executed": false
+    }
+  ]
+}

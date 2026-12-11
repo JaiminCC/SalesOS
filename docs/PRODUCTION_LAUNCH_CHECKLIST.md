@@ -1,6 +1,6 @@
 # Production launch checklist
 
-Local Sprint 14 and 14.1 are not a public launch. The local verdict on 9 December 2026 is **PASS**. The production launch verdict is **NOT READY**.
+Local Sprint 14 and 14.1 are not a public launch. The local technical verdict on 9 December 2026 is **PASS**. The product functional audit on 11 December 2026 is **PARTIAL**. Connected-journey acceptance on 11 December 2026 is **PASS**. Full surface coverage remains **PARTIAL**. The Phase 2 release recommendation is **READY FOR COMMIT**. The production launch verdict is **NOT READY**.
 
 | Item | Status |
 | --- | --- |
@@ -16,8 +16,8 @@ Local Sprint 14 and 14.1 are not a public launch. The local verdict on 9 Decembe
 | Forced RLS on new tenant tables | verified by isolation tests and the fixture restore |
 | Cross-tenant invoice list | verified by API test |
 | Deployment Compose validation | verified on 9 December 2026 |
-| Lint, typecheck, unit tests, source check, public audit, and production web build | verified locally on 9 December 2026 |
-| Playwright | verified locally, 19 passed |
+| Lint, typecheck, unit tests, source check, public audit, and production web build | verified on the Phase 2.3 tree, 11 December 2026, all exit 0. Lint and typecheck were repeated after the final simulation assertion and exited 0. |
+| Playwright | The release closeout ran the full suite three times on 11 December 2026 after the lead-meter transaction change. Each run passed 26 tests, skipped 0, retried 0, and exited 0. Durations were 4.4m, 4.4m, and 4.2m. |
 | Image build and isolated production-image boot | verified locally |
 | API and worker boot against the restored fixture database | verified locally |
 | Local fixture backup and restore | verified, not off-host |
@@ -27,5 +27,5 @@ Local Sprint 14 and 14.1 are not a public launch. The local verdict on 9 Decembe
 | Production monitoring | unverified |
 | Capacity test on production hardware | unverified |
 | External email, WhatsApp, and calendar writes | blocked |
-| Ollama acceptance in this run | unverified |
+| Ollama acceptance in this run | `REAL_MODEL_NOT_EXECUTED`. `curl` to `127.0.0.1:11434` exited 7 on 11 December 2026. No model was downloaded. |
 | Public go-live | requiring authorization |

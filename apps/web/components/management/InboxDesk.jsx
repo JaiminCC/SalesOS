@@ -95,6 +95,8 @@ export default function InboxDesk({ mode, permissions = [], notify, onNavigate }
     const token = recallNavigation(current[2], 'view');
     if (!token) { setError('Open this record from the list again.'); return undefined; }
     let cancelled = false;
+    setRecord(null);
+    setLoading(true);
     resolveNavigation(token).then(async (context) => {
       const loaded = section === 'threads'
       ? await managementRequest('threads/get', { id: context.resourceId })
@@ -105,7 +107,15 @@ export default function InboxDesk({ mode, permissions = [], notify, onNavigate }
           : operational
             ? await managementRequest('operations/get', { id: context.resourceId })
             : await managementRequest('mailboxes/get', { id: context.resourceId });
-      if (!cancelled) { setRecord(loaded); setError(''); setLoading(false); }
+      if (cancelled) return;
+      if (loaded?.id && loaded.id !== context.resourceId) {
+        setError('The mailbox response did not match the open record.');
+        setLoading(false);
+        return;
+      }
+      setRecord(loaded);
+      setError('');
+      setLoading(false);
     }).catch((cause) => { if (!cancelled) setError(cause.message); });
     return () => { cancelled = true; };
   }, [mode, section, current, sectionReady]);
@@ -179,7 +189,7 @@ export default function InboxDesk({ mode, permissions = [], notify, onNavigate }
           <FormActions><button className="btn" type="button" onClick={() => onNavigate('inbox', 'list')}>Cancel</button><button className="btn btn-primary" type="submit">Import</button></FormActions>
         </RecordFormLayout>
       )}
-      {(mode === 'add' || mode === 'edit') && (section === 'drafts' || section === 'approvals') && canDraft && (
+      {(mode === 'add' || (mode === 'edit' && record)) && (section === 'drafts' || section === 'approvals') && canDraft && (
         <RecordFormLayout title={mode === 'edit' ? 'Edit draft' : 'Add draft'} onSubmit={(event) => { event.preventDefault(); const connectionId = form.connectionId || record?.connectionId || mailboxes[0]?.id; const revoked = record?.status === 'APPROVED'; const split = (value) => value.split(',').map((item) => item.trim()).filter(Boolean); managementRequest('drafts/save', { id: mode === 'edit' ? record?.id : undefined, connectionId, subject: form.subject, body: form.body, recipients: split(form.recipients), cc: split(form.cc), bcc: split(form.bcc) }).then(() => { notify(revoked ? 'Approval revoked. The draft was not sent.' : 'Draft saved. It was not sent.'); onNavigate('inbox', 'list'); }).catch((cause) => setError(cause.message)); }}>
           {mode === 'add' && <label htmlFor="draft-connection">Mailbox<select id="draft-connection" value={form.connectionId} onChange={(event) => setForm({ ...form, connectionId: event.target.value })} required><option value="">Choose a mailbox</option>{mailboxes.map((item) => <option key={item.id} value={item.id}>{item.address}</option>)}</select></label>}
           <label htmlFor="subject">Subject<input id="subject" value={form.subject} onChange={(event) => setForm({ ...form, subject: event.target.value })} required /></label>
@@ -197,6 +207,7 @@ export default function InboxDesk({ mode, permissions = [], notify, onNavigate }
           {record.runs?.map((item) => <p key={item.id}>Sync {item.state} inserted {item.inserted}</p>)}
           {record.errors?.map((item) => <p key={item.code}>{item.code}: {item.action}</p>)}
           {record.label && <p>{record.label} · live {String(record.live)}</p>}
+          {record.subject && <p>{record.subject}</p>}
           {record.status && <p>Status {record.status}</p>}
           {record.body && <p>{record.body}</p>}
           {record.ownerUserId && <p>Human owner</p>}
@@ -218,7 +229,7 @@ export default function InboxDesk({ mode, permissions = [], notify, onNavigate }
           {record.analyses?.map((item) => <article key={item.summary}><p>AI summary</p><p>{item.summary}</p><p>{item.modelProvider ? `${item.modelProvider} ${item.modelName ?? ''}` : 'MOCK'}</p></article>)}
           {record.versions?.map((item) => <p key={item.version}>Version {item.version}</p>)}
           {section === 'connections' && canConnect && <button className="btn" type="button" onClick={() => setConfirm('disconnect')}>Disconnect</button>}
-          {(section === 'drafts' || section === 'approvals') && canDraft && record.id && <button className="btn" type="button" onClick={() => managementRequest('drafts/submit', { id: record.id }).then(() => notify('Submitted for review. Nothing was sent.')).catch((cause) => setError(cause.message))}>Submit for review</button>}
+          {(section === 'drafts' || section === 'approvals') && canDraft && record.id && <button className="btn" type="button" disabled={loading} onClick={() => { const draftId = record.id; setLoading(true); managementRequest('drafts/submit', { id: draftId }).then(() => managementRequest('drafts/get', { id: draftId })).then((loaded) => { if (loaded.id !== draftId) return; setRecord(loaded); notify('Submitted for review. Nothing was sent.'); }).catch((cause) => setError(cause.message)).finally(() => setLoading(false)); }}>Submit for review</button>}
           {section === 'approvals' && canReview && record.id && <button className="btn" type="button" onClick={() => managementRequest('email-approvals/decide', { id: record.id, decision: 'APPROVED' }).then(() => notify('Approved. Nothing was sent.')).catch((cause) => setError(cause.message))}>Approve</button>}
           {section === 'drafts' && canSend && record.id && <p>SEND DISABLED. No SEND NOW action while live sending is off. Approval does not dispatch.</p>}
           {(section === 'sending' || section === 'delivery') && record.state && <p>State {record.state}. Reservation {record.reservation || 'none'}. Sent {String(record.sent)}. Reconciliation {record.reconciliation || 'none'}.</p>}

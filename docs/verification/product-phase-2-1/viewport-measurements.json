@@ -1,0 +1,254 @@
+[
+  {
+    "width": 1920,
+    "height": 1080,
+    "route": "/workspace/leads",
+    "overflow": 0,
+    "actionVisible": true
+  },
+  {
+    "width": 1920,
+    "height": 1080,
+    "route": "/workspace/campaigns",
+    "overflow": 0,
+    "actionVisible": true
+  },
+  {
+    "width": 1920,
+    "height": 1080,
+    "route": "/workspace/analytics",
+    "overflow": 0,
+    "actionVisible": true
+  },
+  {
+    "width": 1920,
+    "height": 1080,
+    "route": "/workspace/inbox",
+    "overflow": 0,
+    "actionVisible": true
+  },
+  {
+    "width": 1920,
+    "height": 1080,
+    "route": "/workspace/meetings",
+    "overflow": 0,
+    "actionVisible": true
+  },
+  {
+    "width": 1920,
+    "height": 1080,
+    "route": "/workspace/security",
+    "overflow": 0,
+    "actionVisible": true
+  },
+  {
+    "width": 1440,
+    "height": 900,
+    "route": "/workspace/leads",
+    "overflow": 0,
+    "actionVisible": true
+  },
+  {
+    "width": 1440,
+    "height": 900,
+    "route": "/workspace/campaigns",
+    "overflow": 0,
+    "actionVisible": true
+  },
+  {
+    "width": 1440,
+    "height": 900,
+    "route": "/workspace/analytics",
+    "overflow": 0,
+    "actionVisible": true
+  },
+  {
+    "width": 1440,
+    "height": 900,
+    "route": "/workspace/inbox",
+    "overflow": 0,
+    "actionVisible": true
+  },
+  {
+    "width": 1440,
+    "height": 900,
+    "route": "/workspace/meetings",
+    "overflow": 0,
+    "actionVisible": true
+  },
+  {
+    "width": 1440,
+    "height": 900,
+    "route": "/workspace/security",
+    "overflow": 0,
+    "actionVisible": true
+  },
+  {
+    "width": 1280,
+    "height": 800,
+    "route": "/workspace/leads",
+    "overflow": 0,
+    "actionVisible": true
+  },
+  {
+    "width": 1280,
+    "height": 800,
+    "route": "/workspace/campaigns",
+    "overflow": 0,
+    "actionVisible": true
+  },
+  {
+    "width": 1280,
+    "height": 800,
+    "route": "/workspace/analytics",
+    "overflow": 0,
+    "actionVisible": true
+  },
+  {
+    "width": 1280,
+    "height": 800,
+    "route": "/workspace/inbox",
+    "overflow": 0,
+    "actionVisible": true
+  },
+  {
+    "width": 1280,
+    "height": 800,
+    "route": "/workspace/meetings",
+    "overflow": 0,
+    "actionVisible": true
+  },
+  {
+    "width": 1280,
+    "height": 800,
+    "route": "/workspace/security",
+    "overflow": 0,
+    "actionVisible": true
+  },
+  {
+    "width": 1024,
+    "height": 768,
+    "route": "/workspace/leads",
+    "overflow": 0,
+    "actionVisible": true
+  },
+  {
+    "width": 1024,
+    "height": 768,
+    "route": "/workspace/campaigns",
+    "overflow": 0,
+    "actionVisible": true
+  },
+  {
+    "width": 1024,
+    "height": 768,
+    "route": "/workspace/analytics",
+    "overflow": 0,
+    "actionVisible": true
+  },
+  {
+    "width": 1024,
+    "height": 768,
+    "route": "/workspace/inbox",
+    "overflow": 0,
+    "actionVisible": true
+  },
+  {
+    "width": 1024,
+    "height": 768,
+    "route": "/workspace/meetings",
+    "overflow": 0,
+    "actionVisible": true
+  },
+  {
+    "width": 1024,
+    "height": 768,
+    "route": "/workspace/security",
+    "overflow": 0,
+    "actionVisible": true
+  },
+  {
+    "width": 768,
+    "height": 1024,
+    "route": "/workspace/leads",
+    "overflow": 0,
+    "actionVisible": true
+  },
+  {
+    "width": 768,
+    "height": 1024,
+    "route": "/workspace/campaigns",
+    "overflow": 0,
+    "actionVisible": true
+  },
+  {
+    "width": 768,
+    "height": 1024,
+    "route": "/workspace/analytics",
+    "overflow": 0,
+    "actionVisible": true
+  },
+  {
+    "width": 768,
+    "height": 1024,
+    "route": "/workspace/inbox",
+    "overflow": 0,
+    "actionVisible": true
+  },
+  {
+    "width": 768,
+    "height": 1024,
+    "route": "/workspace/meetings",
+    "overflow": 0,
+    "actionVisible": true
+  },
+  {
+    "width": 768,
+    "height": 1024,
+    "route": "/workspace/security",
+    "overflow": 0,
+    "actionVisible": true
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "route": "/workspace/leads",
+    "overflow": 0,
+    "actionVisible": true
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "route": "/workspace/campaigns",
+    "overflow": 0,
+    "actionVisible": true
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "route": "/workspace/analytics",
+    "overflow": 0,
+    "actionVisible": true
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "route": "/workspace/inbox",
+    "overflow": 0,
+    "actionVisible": true
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "route": "/workspace/meetings",
+    "overflow": 0,
+    "actionVisible": true
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "route": "/workspace/security",
+    "overflow": 0,
+    "actionVisible": true
+  }
+]

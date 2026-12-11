@@ -1,11 +1,11 @@
 # SalesOS target architecture
 
-**Status:** Design only. No services were scaffolded in this run.  
-**Date:** 4 November 2026  
+**Status:** Implemented modular monolith. Product functional audit on 9 December 2026 is PARTIAL. Production launch is NOT READY.
+**Date:** Architecture note 4 November 2026. Product status updated 9 December 2026.
 **Baseline:** Enterprise prototype v2.1 (see `docs/REPOSITORY_AUDIT.md`) and the BRD/SRS in `sales-os-docs/Code_Colonies_SalesOS_Developer_Package/`.  
 **Decision carried forward:** ADR-001 modular monolith. One Next.js app, one NestJS API, one BullMQ worker. Not microservices.
 
-The UI stays. Screens keep their current layout, copy, and navigation ids. Each screen gains a data adapter. Demo mode remains available until that screen's API acceptance tests pass. Production mode never reports a send, booking, or connection unless the provider acknowledgement is stored.
+The UI stays. Screens keep their current layout, copy, and navigation ids. Signed-in screens use the API. Signed-out screens may keep labeled demonstration data. Production mode never reports a send, booking, or connection unless the provider acknowledgement is stored. A signed-in Qualification or Settings screen must not write the demonstration store.
 
 ## 1. System context
 

@@ -105,6 +105,7 @@ function MetricTable({ bundle, section, onNavigate }) {
   const rows = (bundle.metrics ?? []).filter((metric) => section === 'overview' || section === 'executive' || metric.key.startsWith(prefix(section)));
   return (
     <div>
+      <div className="table-wrap">
       <table>
         <caption>{section} metrics</caption>
         <thead><tr><th>Metric</th><th>Status</th><th>Value</th><th>Meaning</th></tr></thead>
@@ -112,6 +113,7 @@ function MetricTable({ bundle, section, onNavigate }) {
           {rows.map((metric) => <tr key={metric.key}><td>{metric.key}</td><td>{metric.status}</td><td>{metric.value ?? 'Unavailable'}</td><td>{metric.note}</td></tr>)}
         </tbody>
       </table>
+      </div>
       {section === 'funnel' && (
         <table>
           <caption>Current stage population. This is not a cohort conversion.</caption>

@@ -68,6 +68,13 @@ export class ContactChangeDto extends ContactBodyDto {
   @Type(() => Number) @IsInt() @Min(1) revision!: number;
 }
 
+export class ContactConsentDto {
+  @IsUUID() id!: string;
+  @Type(() => Number) @IsInt() @Min(1) revision!: number;
+  @IsIn(['KNOWN', 'WITHDRAWN']) consentState!: 'KNOWN' | 'WITHDRAWN';
+  @IsString() @MaxLength(80) source!: string;
+}
+
 export class LeadListDto extends CrmPageDto {
   @IsOptional() @IsIn(['createdAt', 'stage', 'score', 'grade', 'eligibilityState']) sortBy?: string;
   @IsOptional() @IsIn(CRM_LEAD_STAGES) stage?: string;

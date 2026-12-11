@@ -1,0 +1,23 @@
+# Product remaining limitations
+
+- Live email sending, WhatsApp sending, external calendar writes, and payment collection are off.
+- Entra, Google, and SAML are not verified. `LOCAL_TEST` is refused when `NODE_ENV=production`.
+- Ollama was checked on 11 December 2026. `curl` to `127.0.0.1:11434` could not connect. Real-model acceptance remains `REAL_MODEL_NOT_EXECUTED`. No model was downloaded.
+- Public TLS, Contabo, off-host backup, production secrets, monitoring, capacity, and a host rollback remain unverified.
+- `PAGE-001`: list page sizes include 20 rather than 25.
+- Phase 2.1 browser evidence covers the previously partial CRM and campaign surfaces, eight labeled agent fixtures, six viewports, and one connected organization journey. It does not cover every communications, meetings, analytics, or enterprise control.
+- Duplicate resolution keeps the earlier company, archives the later company, and moves evidence and active suppressions. It does not rewrite contacts or conversations. Dismissal is not available. Records are not merged across organizations.
+- Overnight contact windows are rejected. A missing time zone leaves quiet hours unknown.
+- Campaign templates cannot be edited in place. Clone and archive were not added. An internal template is not a Meta-approved WhatsApp template.
+- External campaign rates stay `NOT AVAILABLE`. Open, click, reply, delivery, and revenue rates are not invented.
+- The connected journey on one organization now includes the trial row, consent evidence, audience membership, template draft, approval, simulation, local email and WhatsApp fixtures, an internal meeting, a workflow left at `WAITING_APPROVAL`, lead usage, audit history, analytics reconciliation, and the report CSV. See `docs/PRODUCT_CONNECTED_JOURNEY_FINAL.md`.
+- The campaign draft in that journey is a deterministic template render. `acceptedModel` is false. Real-model acceptance stays `REAL_MODEL_NOT_EXECUTED`.
+- `campaign.simulations` counts campaigns in `COMPLETED_SIMULATION`. The journey also stores a simulation run and a simulated step while `sending_status` stays `NOT_AUTHORIZED`.
+- `crm.qualified_leads` counts stages `QUALIFIED` and `SALES_ACCEPTED`. A qualification row can exist while that metric is 0.
+- Consent evidence is contact-scoped (`KNOWN` / `FICTIONAL_LOCAL`) and is not a channel send grant.
+- `usage_meter_entries` has no subscription foreign key. The tenant's single trial subscription is the billing subject. Lead create and its `COMPLETED` meter row commit or roll back together. A repeated lead-create request is a new source event because the API has no idempotency key. The same source event id does not add a second amount.
+- Full product surface coverage remains PARTIAL. `PAGE-001` keeps the 20-row page size. Duplicate dismissal, template clone, and template archive are not implemented. Overnight contact windows are rejected. Opportunity attribution has no HTTP confirm route. Consent is contact-scoped evidence, not a per-channel send grant. Real-model acceptance is `REAL_MODEL_NOT_EXECUTED`.
+- The Harbor opportunity is tenant pipeline value. There is no HTTP route to confirm attribution, so no lead link was inserted.
+- The invited reviewer is changed to `SALES_MANAGER` in the product. `campaigns.review` and `calendar.bookings.review` are then granted by a labeled test prerequisite, because that system role does not include them.
+- Responsive measurements are in `docs/verification/product-phase-2-1/viewport-measurements.json`. Overflow was 0 on the six measured routes. That is not a full layout audit of every screen.
+- New screenshots are under `docs/verification/product-phase-2-1/`. Earlier files in `docs/verification/` were not replaced.

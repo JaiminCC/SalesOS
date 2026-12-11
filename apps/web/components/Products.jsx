@@ -103,8 +103,10 @@ export default function Products({ organizationId, permissions = [], notify, onW
   const [docStatus, setDocStatus] = useState('');
   const [docSort, setDocSort] = useState('createdAt:desc');
   const listTicket = useRef(0);
+  const productTicket = useRef(0);
 
   const draft = versions.find((version) => version.status === 'DRAFT' && version.snapshot);
+  const identityReady = Boolean(product && selectedId && product.id === selectedId);
 
   useEffect(() => {
     if (!dirty) return undefined;
@@ -142,14 +144,16 @@ export default function Products({ organizationId, permissions = [], notify, onW
     }
   }
 
-  async function loadProduct(id, ticket = listTicket.current) {
+  async function loadProduct(id, listGeneration = listTicket.current) {
+    const ticket = ++productTicket.current;
     const [detail, versionRows, icpRows, docs] = await Promise.all([
       getProduct(id),
       listProductVersions(id),
       listIcps(id).catch(() => []),
       listKnowledge(id),
     ]);
-    if (ticket !== listTicket.current) return;
+    if (ticket !== productTicket.current || listGeneration !== listTicket.current) return;
+    if (detail.id !== id) return;
     setProduct(detail);
     setVersions(versionRows);
     setIcps(icpRows);
@@ -300,10 +304,11 @@ export default function Products({ organizationId, permissions = [], notify, onW
           {product && (
             <>
               <div className="panel-head"><div><h3>{product.name}</h3><p>{product.status === 'ARCHIVED' ? 'Archived' : 'Active'} · {product.currency}</p></div><span className="badge badge-green">LIVE DATA</span></div>
-              {onWorkspace && <div className="actions"><button className="btn" type="button" onClick={() => onWorkspace('product', 'view', { resourceId: product.id }).catch((cause) => notify(cause.message))}>Open product details</button>{canWrite && <button className="btn" type="button" onClick={() => onWorkspace('product', 'edit', { resourceId: product.id }).catch((cause) => notify(cause.message))}>Open product editor</button>}</div>}
+              {onWorkspace && <div className="actions"><button className="btn" type="button" disabled={!identityReady} onClick={() => { if (!identityReady) return; onWorkspace('product', 'view', { resourceId: product.id }).catch((cause) => notify(cause.message)); }}>Open product details</button>{canWrite && <button className="btn" type="button" disabled={!identityReady} onClick={() => { if (!identityReady) return; onWorkspace('product', 'edit', { resourceId: product.id }).catch((cause) => notify(cause.message)); }}>Open product editor</button>}</div>}
+              {!identityReady && <p className="product-note">Loading the selected product. Actions stay disabled until this record matches the selection.</p>}
               <div className="product-tabs" role="tablist">{TABS.map((name) => <button key={name} type="button" role="tab" aria-selected={tab === name} className={tab === name ? 'active' : ''} onClick={() => { if (dirty && !window.confirm('Switch sections with unsaved changes?')) return; setTab(name); }}>{name}</button>)}</div>
               {tab === 'Details' && (
-                <form className="product-form" onSubmit={(event) => { event.preventDefault(); run(() => updateProduct(product.id, { ...detailForm, tags: splitList(detailForm.tags), targetMarkets: splitList(detailForm.targetMarkets), languages: splitList(detailForm.languages) }), 'Product saved.'); }}>
+                <form className="product-form" onSubmit={(event) => { event.preventDefault(); if (!identityReady) return; run(() => updateProduct(product.id, { ...detailForm, tags: splitList(detailForm.tags), targetMarkets: splitList(detailForm.targetMarkets), languages: splitList(detailForm.languages) }), 'Product saved.'); }}>
                   <label htmlFor="product-name">Product name<input id="product-name" value={detailForm.name} onChange={mark((value) => setDetailForm({ ...detailForm, name: value }))} disabled={!canWrite} /></label>
                   <label htmlFor="product-type">Product type<select id="product-type" value={detailForm.productType} onChange={mark((value) => setDetailForm({ ...detailForm, productType: value }))} disabled={!canWrite}>{TYPES.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
                   <label htmlFor="product-category">Category<input id="product-category" value={detailForm.category} onChange={mark((value) => setDetailForm({ ...detailForm, category: value }))} disabled={!canWrite} /></label>
@@ -315,7 +320,7 @@ export default function Products({ organizationId, permissions = [], notify, onW
                   <label htmlFor="product-languages">Supported languages<input id="product-languages" value={detailForm.languages} onChange={mark((value) => setDetailForm({ ...detailForm, languages: value }))} disabled={!canWrite} /></label>
                   <label htmlFor="product-currency">Currency<input id="product-currency" value={detailForm.currency} onChange={mark((value) => setDetailForm({ ...detailForm, currency: value }))} disabled={!canWrite} /></label>
                   <div className="actions wide">
-                    {canWrite && <button className="btn btn-primary" type="submit" disabled={busy}>Save product</button>}
+                    {canWrite && <button className="btn btn-primary" type="submit" disabled={busy || !identityReady}>Save product</button>}
                     {canWrite && <button className="btn" type="button" onClick={() => run(() => duplicateProduct(product.id), 'Product duplicated.')}>Duplicate</button>}
                     {canWrite && product.status === 'ACTIVE' && <button className="btn" type="button" onClick={() => setConfirm({ kind: 'archive', id: product.id, name: product.name })}>Archive</button>}
                     {canWrite && product.status === 'ARCHIVED' && <button className="btn" type="button" onClick={() => run(() => restoreProduct(product.id), 'Product restored.')}>Restore</button>}

@@ -1,7 +1,7 @@
 'use client';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { managementRequest, openNavigation, productActivity, resolveNavigation } from '../../lib/auth-client';
-import { recallNavigation, rememberNavigation } from '../../lib/navigation-context';
+import { recallNavigation, rememberNavigation, subscribeNavigation } from '../../lib/navigation-context';
 import {
   ConfirmDialog, DataTable, EmptyState, ErrorState, FilterPanel, FormActions, LoadingState,
   ManagementPageHeader, ManagementPageLayout, PageSizeSelector, PaginationControls, PermissionGate,
@@ -34,6 +34,8 @@ export default function LiveDesk({ page, mode, permissions = [], notify, onNavig
   const [dirty, setDirty] = useState(false);
   const [confirm, setConfirm] = useState(null);
   const [form, setForm] = useState({});
+  const [navEpoch, setNavEpoch] = useState(0);
+  const requestTicket = useRef(0);
 
   async function loadList() {
     setLoading(true);
@@ -58,39 +60,64 @@ export default function LiveDesk({ page, mode, permissions = [], notify, onNavig
   }, [page, mode, query, pageNumber, pageSize, sortDirection]);
 
   useEffect(() => {
+    const resourceType = { products: 'product', organizations: 'organization', icps: 'icp', knowledge: 'knowledge_document', defaults: 'product_defaults', sessions: 'session', invitations: 'invitation' }[page];
+    return subscribeNavigation((nextType, action) => {
+      if (nextType === resourceType && action === mode) setNavEpoch((value) => value + 1);
+    });
+  }, [page, mode]);
+
+  useEffect(() => {
     if (mode === 'list' || page === 'audit') return undefined;
     const resourceType = { products: 'product', organizations: 'organization', icps: 'icp', knowledge: 'knowledge_document', defaults: 'product_defaults', sessions: 'session', invitations: 'invitation' }[page];
     const token = recallNavigation(resourceType, mode);
-    if (!token) { setRecord(null); setLoading(false); return undefined; }
-    let cancelled = false;
+    const ticket = ++requestTicket.current;
+    if (!token) { setRecord(null); setForm({}); setLoading(false); return undefined; }
+    setRecord(null);
+    setForm({});
     setLoading(true);
+    setError('');
     resolveNavigation(token).then(async (context) => {
-      if (cancelled) return;
+      if (ticket !== requestTicket.current) return;
       if (mode === 'add') { setRecord(context); setLoading(false); return; }
       if (page === 'products') {
         const product = await managementRequest('products/get', { id: context.resourceId });
         const events = await productActivity(context.resourceId).catch(() => []);
-        if (!cancelled) { setRecord(product); setForm(product); setActivity(events); }
+        if (ticket !== requestTicket.current) return;
+        if (product.id !== context.resourceId) { setError('The product response did not match the open record.'); setLoading(false); return; }
+        setRecord(product);
+        setForm(product);
+        setActivity(events);
       } else if (page === 'organizations') {
         const organization = await managementRequest('organizations/get', { id: context.resourceId });
-        if (!cancelled) { setRecord(organization); setForm(organization); }
+        if (ticket !== requestTicket.current) return;
+        if (organization.id !== context.resourceId) { setError('The organization response did not match the open record.'); setLoading(false); return; }
+        setRecord(organization);
+        setForm(organization);
       } else if (page === 'icps') {
         const icp = await managementRequest('icps/get', { productId: context.parentId, id: context.resourceId });
-        if (!cancelled) { setRecord({ ...icp, productId: context.parentId }); setForm({ ...icp, productId: context.parentId }); }
+        if (ticket !== requestTicket.current) return;
+        if (icp.id !== context.resourceId) { setError('The ICP response did not match the open record.'); setLoading(false); return; }
+        setRecord({ ...icp, productId: context.parentId });
+        setForm({ ...icp, productId: context.parentId });
       } else if (page === 'knowledge') {
         const document = await managementRequest('knowledge/get', { productId: context.parentId, id: context.resourceId });
-        if (!cancelled) setRecord({ ...document, productId: context.parentId });
+        if (ticket !== requestTicket.current) return;
+        if (document.id !== context.resourceId) { setError('The knowledge response did not match the open record.'); setLoading(false); return; }
+        setRecord({ ...document, productId: context.parentId });
       } else if (page === 'defaults') {
         const defaults = await managementRequest('defaults/get', {});
-        if (!cancelled) { setRecord(defaults); setForm(defaults); }
+        if (ticket !== requestTicket.current) return;
+        setRecord(defaults);
+        setForm(defaults);
       }
-      if (!cancelled) setLoading(false);
-    }).catch((cause) => { if (!cancelled) { setError(cause.message); setLoading(false); } });
-    return () => { cancelled = true; };
-  }, [page, mode]);
+      if (ticket === requestTicket.current) setLoading(false);
+    }).catch((cause) => { if (ticket === requestTicket.current) { setError(cause.message); setLoading(false); } });
+    return undefined;
+  }, [page, mode, navEpoch]);
 
   async function saveProduct(event) {
     event.preventDefault();
+    if (mode === 'edit' && !record?.id) return;
     setBusy(true);
     try {
       if (mode === 'add') {
@@ -127,7 +154,7 @@ export default function LiveDesk({ page, mode, permissions = [], notify, onNavig
               <label className="wide">Short description<textarea value={form.shortDescription || ''} onChange={(event) => { setForm({ ...form, shortDescription: event.target.value }); setDirty(true); }} /></label>
               <FormActions>
                 <button className="btn" type="button" onClick={() => onNavigate('products', 'list')}>Cancel</button>
-                <button className="btn btn-primary" type="submit" disabled={busy}>{busy ? 'Saving…' : 'Save'}</button>
+                <button className="btn btn-primary" type="submit" disabled={busy || loading || (mode === 'edit' && !record?.id)}>{busy ? 'Saving…' : 'Save'}</button>
               </FormActions>
             </>}
           </RecordFormLayout>

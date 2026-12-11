@@ -19,6 +19,7 @@ export default function CalendarDesk({ mode, permissions = [], notify, onNavigat
   const [overview, setOverview] = useState(null);
   const [detail, setDetail] = useState(null);
   const [slots, setSlots] = useState([]);
+  const [slotDay, setSlotDay] = useState('');
   const [held, setHeld] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -97,9 +98,10 @@ export default function CalendarDesk({ mode, permissions = [], notify, onNavigat
     onNavigate('meetings', 'view');
   }
 
-  function tomorrow() {
+  function nextWeekday() {
     const date = new Date();
     date.setUTCDate(date.getUTCDate() + 1);
+    while (date.getUTCDay() === 0 || date.getUTCDay() === 6) date.setUTCDate(date.getUTCDate() + 1);
     return date.toISOString().slice(0, 10);
   }
 
@@ -164,7 +166,8 @@ export default function CalendarDesk({ mode, permissions = [], notify, onNavigat
               const types = await managementRequest('calendar/meeting-types/list', {});
               const type = Array.isArray(types) ? types[0] : null;
               if (!type) { setError('Create a meeting type first.'); return; }
-              const day = tomorrow();
+              const day = nextWeekday();
+              setSlotDay(day);
               const result = await managementRequest('calendar/availability', { meetingTypeId: type.id, fromDate: day, throughDate: day, mode: 'LOCAL_ONLY' });
               setSlots(result.slots || []);
               setOverview({ ...overview, availabilityMode: result.mode, availabilityStatus: result.status });
@@ -173,7 +176,7 @@ export default function CalendarDesk({ mode, permissions = [], notify, onNavigat
             }
           }}>Show local slots</button>
           <p>{overview?.availabilityStatus ? `${overview.availabilityMode} · ${overview.availabilityStatus}` : 'Slots are not loaded'}</p>
-          {slots.length === 0 ? <EmptyState title="No slot loaded" subtitle="These hours are internal. They are not confirmed Google or Microsoft free time." /> : (
+          {slots.length === 0 ? <EmptyState title="No slot loaded" subtitle={`No internal slot on ${slotDay || 'the next working day'}. These hours are not confirmed Google or Microsoft free time.`} /> : (
             <DataTable label="Local slots"><thead><tr><th>Local start</th><th>State</th><th>Source</th></tr></thead><tbody>{slots.map((slot) => <tr key={slot.start}><td>{slot.localStart}</td><td>{slot.state}</td><td>{slot.mode}</td></tr>)}</tbody></DataTable>
           )}
           {canBook && slots[0] && <button className="btn" type="button" onClick={async () => {
@@ -229,7 +232,7 @@ export default function CalendarDesk({ mode, permissions = [], notify, onNavigat
               {canBook && row.state === 'SLOT_HELD' && <button type="button" className="btn" onClick={() => meetingAction('calendar/meetings/submit', row, {}, 'Submitted for review. Nothing was written externally.')}>Submit for approval</button>}
               {canReview && row.state === 'PENDING_APPROVAL' && <button type="button" className="btn" onClick={() => meetingAction('calendar/approvals/decide', row, {}, 'Approved inside SalesOS. Nothing was written to an external calendar.')}>Approve</button>}
               {canOperate && row.state === 'APPROVED_INTERNAL' && <button type="button" className="btn" onClick={() => meetingAction('calendar/meetings/confirm', row, {}, 'Booked inside SalesOS. The external calendar was not updated.')}>Confirm booking</button>}
-              {canOperate && row.state === 'BOOKED_INTERNAL' && <button type="button" className="btn" onClick={() => meetingAction('calendar/meetings/reschedule', row, { localStart: `${tomorrow()}T11:00` }, 'Reschedule stored for review. Nothing was written externally.')}>Reschedule</button>}
+              {canOperate && row.state === 'BOOKED_INTERNAL' && <button type="button" className="btn" onClick={() => meetingAction('calendar/meetings/reschedule', row, { localStart: `${nextWeekday()}T11:00` }, 'Reschedule stored for review. Nothing was written externally.')}>Reschedule</button>}
               {canOperate && row.state !== 'CANCELLED_INTERNAL' && <button type="button" className="btn" onClick={() => meetingAction('calendar/meetings/cancel', row, { reason: 'Cancelled inside SalesOS' }, 'Meeting cancelled inside SalesOS. No notice was sent.')}>Cancel meeting</button>}
             </td></tr>)}</tbody></DataTable>
           )}
@@ -242,7 +245,7 @@ export default function CalendarDesk({ mode, permissions = [], notify, onNavigat
           const types = await managementRequest('calendar/meeting-types/list', {});
           const type = types[0];
           if (!type) { setError('Create a meeting type first.'); return; }
-          return submit(event, 'calendar/proposals/create', { meetingTypeId: type.id, fromDate: tomorrow(), throughDate: tomorrow(), title: form.title, text: form.text }, 'Proposal stored for review. It did not book an external calendar.');
+          return submit(event, 'calendar/proposals/create', { meetingTypeId: type.id, fromDate: nextWeekday(), throughDate: nextWeekday(), title: form.title, text: form.text }, 'Proposal stored for review. It did not book an external calendar.');
         }}>
           <p>The proposal uses stored availability and stays LOCAL_ONLY. Inbound text is not an instruction to book.</p>
           <label>Request<textarea aria-label="Meeting request" value={form.text} onChange={(event) => setForm({ ...form, text: event.target.value })} /></label>

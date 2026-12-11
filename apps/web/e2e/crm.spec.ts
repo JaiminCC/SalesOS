@@ -22,6 +22,13 @@ test('manages live companies, imports, qualification, and eligibility without se
   const organization = `CRM Org ${stamp}`;
   await registerAndSignIn(page, email, 'CRM Owner', organization);
   await publishProduct(organization);
+  await page.getByRole('button', { name: 'Qualification', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Lead intelligence' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Leads' })).toBeVisible();
+  await expect(page.getByText('Mark qualified (demo)')).toHaveCount(0);
+  await page.getByRole('button', { name: 'AI & Workspace Settings' }).click();
+  await expect(page.getByText('does not keep a second browser-only policy')).toBeVisible();
+  await expect(page.getByText('Data is stored only in this browser')).toHaveCount(0);
   await page.getByRole('button', { name: 'Lead Discovery', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Lead intelligence' })).toBeVisible();
   await expect(page.getByText('LIVE')).toBeVisible();
@@ -74,6 +81,12 @@ test('manages live companies, imports, qualification, and eligibility without se
   await expect(page.getByText(/Score \d+\. No message was sent/)).toBeVisible();
   await page.getByRole('button', { name: 'Check eligibility' }).click();
   await expect(page.getByText(/Nothing was sent/)).toBeVisible();
+  await page.getByLabel('Override score').fill('72');
+  await page.getByLabel('Override grade').selectOption('B');
+  await page.getByLabel('Override reason').fill('Reviewed the deterministic score and kept the lead in review.');
+  await page.getByRole('button', { name: 'Record human override' }).click();
+  await expect(page.getByText('Human override recorded. No message was sent.')).toBeVisible();
+  await expect(page.getByText('Human override · Reviewed the deterministic score and kept the lead in review.')).toBeVisible();
   await page.getByRole('button', { name: 'Assign me as owner' }).click();
   await expect(page.getByText('Takeover was not removed.')).toBeVisible();
 

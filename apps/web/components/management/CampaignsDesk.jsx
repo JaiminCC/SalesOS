@@ -81,6 +81,9 @@ export default function CampaignsDesk({ mode, organizationId, permissions = [], 
 
   useEffect(() => {
     if (mode !== 'list' || !organizationId) return undefined;
+    setRows([]);
+    setTotal(0);
+    setLoading(true);
     const timer = setTimeout(() => { loadList(); }, 200);
     return () => clearTimeout(timer);
   }, [mode, organizationId, section, query, page, pageSize]);
@@ -100,13 +103,14 @@ export default function CampaignsDesk({ mode, organizationId, permissions = [], 
       return undefined;
     }
     const token = recallNavigation(current[2], mode);
-    if (!token) { setError('Open this record from the list again.'); return undefined; }
+    if (!token) { setRecord(null); setError('Open this record from the list again.'); return undefined; }
     let cancelled = false;
+    setRecord(null);
     setLoading(true);
     resolveNavigation(token).then(async (context) => {
       const path = section === 'segments' ? 'segments/get' : section === 'sequences' ? 'sequences/get' : section === 'templates' ? 'campaign-templates/get' : 'campaigns/get';
       const loaded = await managementRequest(path, { id: context.resourceId });
-      if (cancelled) return;
+      if (cancelled || (loaded?.id && loaded.id !== context.resourceId)) return;
       setRecord(loaded);
       setForm(loaded);
       if (loaded.steps) setSteps(loaded.steps);
@@ -149,10 +153,14 @@ export default function CampaignsDesk({ mode, organizationId, permissions = [], 
 
   async function saveTemplate(event) {
     event.preventDefault();
-    await managementRequest('campaign-templates/create', form);
-    notify('Template saved. It cannot send.');
-    setDirty(false);
-    choose('templates');
+    try {
+      await managementRequest('campaign-templates/create', form);
+      notify('Template saved. It cannot send.');
+      setDirty(false);
+      choose('templates');
+    } catch (cause) {
+      setError(cause.message);
+    }
   }
 
   async function saveSequence(event) {
@@ -176,11 +184,14 @@ export default function CampaignsDesk({ mode, organizationId, permissions = [], 
   }
 
   async function act(path, body, message) {
+    const targetId = body?.id || record?.id;
+    if (!targetId) return null;
     const saved = await managementRequest(path, body);
     notify(message);
     setConfirm(null);
-    if (saved?.revision) setRecord(saved);
-    else if (record) setRecord(await managementRequest('campaigns/get', { id: record.id }));
+    const refresh = section === 'segments' ? 'segments/get' : section === 'sequences' ? 'sequences/get' : section === 'templates' ? 'campaign-templates/get' : 'campaigns/get';
+    const loaded = await managementRequest(refresh, { id: targetId }).catch(() => null);
+    if (loaded?.id === targetId) setRecord(loaded);
     return saved;
   }
 
@@ -207,7 +218,7 @@ export default function CampaignsDesk({ mode, organizationId, permissions = [], 
                     <td>{item.name}</td>
                     <td><StatusBadge>{item.state || item.kind || 'DRAFT'}</StatusBadge></td>
                     <td>{item.channel || 'EMAIL'}</td>
-                    <td><button type="button" className="btn" onClick={() => openRecord(item, 'view')}>View</button> {section !== 'monitor' && <button type="button" className="btn" onClick={() => openRecord(item, 'edit')}>Edit</button>}</td>
+                    <td><button type="button" className="btn" onClick={() => openRecord(item, 'view')}>View</button> {section !== 'monitor' && section !== 'templates' && <button type="button" className="btn" onClick={() => openRecord(item, 'edit')}>Edit</button>}</td>
                   </tr>
                 ))}
               </tbody>
@@ -220,6 +231,12 @@ export default function CampaignsDesk({ mode, organizationId, permissions = [], 
       {mode === 'add' && section === 'segments' && <SegmentForm form={form} onChange={change} onSubmit={saveSegment} onPreview={() => previewAudience({ op: 'and', items: [{ field: form.field || 'stage', operator: 'eq', value: form.value || 'QUALIFIED' }] })} preview={preview} onCancel={() => choose('segments')} />}
       {mode === 'add' && section === 'sequences' && <SequenceForm form={form} steps={steps} setSteps={setSteps} onChange={change} onSubmit={saveSequence} onCancel={() => choose('sequences')} />}
       {mode === 'add' && section === 'templates' && <TemplateForm form={form} onChange={change} onSubmit={saveTemplate} onCancel={() => choose('templates')} />}
+      {mode === 'view' && record && section === 'templates' && (
+        <RecordDetailsLayout title={record.name || 'Template'} actions={<button type="button" className="btn" onClick={() => choose('templates')}>Back</button>}>
+          <p>Internal email template. Not a Meta-approved WhatsApp template. The stored version is not edited in place.</p>
+          {(record.versions || []).map((version) => <section key={version.versionNumber}><h3>Version {version.versionNumber}</h3><p>Subject {version.subject}</p><p>{version.bodyText}</p></section>)}
+        </RecordDetailsLayout>
+      )}
       {mode !== 'list' && mode !== 'add' && record && section === 'campaigns' && (
         <RecordDetailsLayout title={record.name} actions={<button type="button" className="btn" onClick={() => choose('campaigns')}>Back</button>}>
           <p>EXTERNAL DELIVERY — NOT AUTHORIZED. Automated reply detection is unavailable until a mailbox is configured. Silence is not treated as lack of interest.</p>
@@ -241,7 +258,7 @@ export default function CampaignsDesk({ mode, organizationId, permissions = [], 
         </RecordDetailsLayout>
       )}
       {mode === 'edit' && record && section === 'campaigns' && <CampaignForm form={form} products={products} onChange={change} onSubmit={saveCampaign} onCancel={() => choose('campaigns')} />}
-      {mode !== 'list' && mode !== 'add' && record && section === 'segments' && <SegmentForm form={form} onChange={change} onSubmit={saveSegment} onPreview={() => previewAudience(record.versions?.[0]?.filter || { op: 'and', items: [{ field: 'stage', operator: 'eq', value: 'QUALIFIED' }] })} preview={preview} onCancel={() => choose('segments')} />}
+      {mode !== 'list' && mode !== 'add' && record && section === 'segments' && <SegmentForm form={form} onChange={change} onSubmit={saveSegment} onPreview={() => previewAudience(record.versions?.[0]?.filter || { op: 'and', items: [{ field: 'stage', operator: 'eq', value: 'QUALIFIED' }] })} onSnapshot={record.kind === 'SNAPSHOT' ? () => act('segments/materialize', { id: record.id }, 'Audience snapshot stored. Nothing was sent.') : undefined} preview={preview} onCancel={() => choose('segments')} />}
       {mode !== 'list' && mode !== 'add' && record && section === 'sequences' && <SequenceForm form={form} steps={steps.length ? steps : defaultSteps()} setSteps={setSteps} onChange={change} onSubmit={saveSequence} onFreeze={() => act('sequences/freeze', { id: record.id }, 'Sequence version published.')} onCancel={() => choose('sequences')} />}
       {confirm && <ConfirmDialog title={confirm.title} body={confirm.body} confirmLabel={confirm.label} onCancel={() => setConfirm(null)} onConfirm={confirm.run} />}
     </ManagementPageLayout>
@@ -277,7 +294,7 @@ function CampaignForm({ form, products, onChange, onSubmit, onCancel }) {
   );
 }
 
-function SegmentForm({ form, onChange, onSubmit, onPreview, preview, onCancel }) {
+function SegmentForm({ form, onChange, onSubmit, onPreview, onSnapshot, preview, onCancel }) {
   return (
     <RecordFormLayout title="Audience segment" onSubmit={onSubmit}>
       <label>Name<input aria-label="Segment name" value={form.name || ''} onChange={(event) => onChange('name', event.target.value)} required /></label>
@@ -285,6 +302,7 @@ function SegmentForm({ form, onChange, onSubmit, onPreview, preview, onCancel })
       <label>Field<select aria-label="Filter field" value={form.field || 'stage'} onChange={(event) => onChange('field', event.target.value)}><option value="stage">Lead stage</option><option value="consent">Consent</option><option value="country">Country</option><option value="grade">Grade</option></select></label>
       <label>Value<input aria-label="Filter value" value={form.value || ''} onChange={(event) => onChange('value', event.target.value)} /></label>
       <button type="button" className="btn" onClick={onPreview}>Preview audience</button>
+      {onSnapshot && <button type="button" className="btn" onClick={onSnapshot}>Create audience snapshot</button>}
       {preview && <p>Matching {preview.total}. Eligible for preparation {preview.eligibleForPreparation}. Suppressed {preview.suppressed}. Human-owned {preview.humanOwned}. Unknown consent {preview.unknown}. A match is not permission to send.</p>}
       <FormActions><button type="button" className="btn" onClick={onCancel}>Cancel</button><button type="submit" className="btn btn-primary">Save segment</button></FormActions>
     </RecordFormLayout>

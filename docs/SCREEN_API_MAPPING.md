@@ -1,7 +1,7 @@
 # Screen to API mapping
 
-**Status:** Design only. The UI is not wired to these routes in this run.  
-**Date:** 4 November 2026  
+**Status:** Signed-in workspace screens call the management API. The 4 November 2026 rows below remain the original design map and are not a claim that every historical path name is unchanged.
+**Date:** 9 December 2026 functional audit. Qualification for a signed-in user opens `LeadsDesk` on the leads section and runs `qualification/run`. It does not mark the demonstration store qualified.
 **UI source of truth:** sidebar ids in `components/SalesOS.jsx` and auth views in `components/Enterprise.jsx`.  
 **API source of truth:** BRD §13.2, extended for enterprise screens the partial `openapi.yaml` does not list. Generated OpenAPI from Nest must match this table before a screen leaves demo mode.
 
@@ -158,12 +158,14 @@ OAuth return is `GET /api/v1/mailbox/oauth/callback`. Capture webhooks are `POST
 
 ## 9. Qualification (`qualification`)
 
+Signed in, this menu opens `LeadsDesk` with `initialSection="leads"`. Run qualification calls `POST /api/v1/management/qualification/run`. The demonstration pipeline remains only while signed out.
+
 | Control | API |
 |---|---|
-| List and score | `GET /tenants/{tenantId}/leads?view=qualification` |
-| Factor breakdown | `score_reasons` from the scoring policy, each with a source id |
-| Mark qualified | `POST /leads/{id}/qualify`. Server refuses `SALES_READY` when required schema fields or explicit next-step interest are absent (FR-046). |
-| Request meeting | Same propose endpoint as inbox |
+| List and score | `POST /api/v1/management/leads/list` and `leads/get` |
+| Run qualification | `POST /api/v1/management/qualification/run` |
+| Human score override | `POST /api/v1/management/qualification/override` with the lead revision, score, grade, and reason |
+| Check eligibility | `POST /api/v1/management/eligibility/evaluate` |
 
 The `+24/+23/+20/+10/+10` block is deleted in API mode. If reasons are empty, the panel shows an empty state.
 

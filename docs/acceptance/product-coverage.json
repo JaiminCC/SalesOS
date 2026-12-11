@@ -1,0 +1,20 @@
+{
+  "methodology": "Unique surface keys. A discovered surface is not browser-verified until an assertion of the expected result exists.",
+  "clickFillCountsUsed": false,
+  "modules": [
+    {"module": "CRM", "discovered": 8, "browserVerifiedPhase21": 8, "phase22": "consent evidence recorded on the connected contact", "phase23": "consent row, snapshot membership, and crm.leads usage on lead create", "untestedCapabilities": ["duplicate.dismiss", "contactWindow.overnight"], "providerDependent": 0, "verdict": "PARTIAL"},
+    {"module": "Campaigns", "discovered": 6, "browserVerifiedPhase21": 4, "phase22": "snapshot materialize and sequence publish on the connected organization", "phase23": "template draft, reviewer approval, and simulation on the connected campaign", "untestedCapabilities": ["template.clone", "template.archive"], "providerDependent": ["liveSend"], "verdict": "PARTIAL"},
+    {"module": "AI Agents", "discovered": 15, "browserVerifiedPhase21": 8, "phase23": "three-step connected workflow left at WAITING_APPROVAL", "untestedCapabilities": ["realModel"], "providerDependent": ["ollama"], "verdict": "PARTIAL"},
+    {"module": "Communications", "discovered": 15, "browserVerifiedPhase21": 0, "phase22": "mailbox submit response and five persisted drafts", "phase23": "connected local mailbox and signed WhatsApp fixture with internal drafts", "untestedCapabilities": [], "providerDependent": ["liveEmail", "liveWhatsApp"], "verdict": "PARTIAL"},
+    {"module": "Meetings", "discovered": 12, "browserVerifiedPhase21": 0, "phase22": "calendar tests pass using the next weekday", "phase23": "internal meeting on the connected lead through outcome HELD", "untestedCapabilities": [], "providerDependent": ["externalCalendarWrite"], "verdict": "PARTIAL"},
+    {"module": "Analytics", "discovered": 20, "browserVerifiedPhase21": 4, "phase23": "supported metrics reconciled to SQL and CSV contents checked", "untestedCapabilities": ["executive", "funnel", "remaining section filters"], "providerDependent": ["recognizedRevenue"], "verdict": "PARTIAL"},
+    {"module": "Enterprise", "discovered": 30, "browserVerifiedPhase21": 1, "phase23": "one FREE_TRIAL subscription and Security Center usage rows", "untestedCapabilities": ["sso", "platform", "preference effectiveness"], "providerDependent": ["liveIdentityProviders", "paymentCollection"], "verdict": "PARTIAL"}
+  ],
+  "totals": {"discovered": 106, "phase21BrowserVerifiedSurfaces": 25, "realModel": "REAL_MODEL_NOT_EXECUTED", "playwrightRuns": [26, 26, 26]},
+  "auditVerdict": "PARTIAL",
+  "productStability": "PASS",
+  "connectedJourney": "PASS",
+  "surfaceCoverage": "PARTIAL",
+  "phase2ReleaseRecommendation": "READY FOR COMMIT",
+  "productionLaunch": "NOT READY"
+}
